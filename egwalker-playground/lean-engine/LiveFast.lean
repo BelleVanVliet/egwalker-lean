@@ -1,4 +1,5 @@
 import EgWalker.FastReplay
+import LiveInsert
 import Std.Data.HashMap
 import Std.Data.HashSet
 
@@ -17,8 +18,9 @@ event on an n-event history:
 
 `extendFast` computes **the same values** with hash sets and a hash map: the
 same target list (in the same order), the same retreat/advance event lists,
-the same Boolean checks, and then calls the unmodified `retreatAppliedEvent`,
-`advanceAppliedEvent` and `applyNewEvent`. `LiveFastProof.lean` proves that
+the same Boolean checks, and then calls the unmodified `retreatAppliedEvent`
+and `advanceAppliedEvent`, and `applyNewEventFast` (`LiveInsert.lean`, proved
+equal to `applyNewEvent` as a function). `LiveFastProof.lean` proves that
 `extendFast` and `extendEntry` succeed and fail together, with the same error
 message, and that on success the `ReplayContext` is identical
 (`extendFast_sim`); so every theorem about `extendEntry` (in particular
@@ -96,7 +98,7 @@ def extendFast (fe : FastEntry) (e : Event) : Except String FastEntry :=
       if target.all (fun id => fe.applied.contains id) then
         changePrepareFast fe.ctx.merge fe.ctx.applied fe.version pv.2
       else none
-    match prepared.bind (fun p => applyNewEvent p e) with
+    match prepared.bind (fun p => applyNewEventFast p e) with
     | none => throw s!"Lean replay rejected event {e.id.replica}:{e.id.seq} (index out of range)"
     | some merged =>
       .ok { map := fe.map.insert e.id target,

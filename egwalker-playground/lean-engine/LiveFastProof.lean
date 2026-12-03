@@ -240,7 +240,7 @@ theorem extendFast_sim (fe : FastEntry) (en : Entry) (e : Event) (h : FastRel fe
       h.version hpv.2, h.ctx]
     rfl
   unfold extendFast extendEntry
-  simp only [h.map]
+  simp only [h.map, applyNewEventFast_eq]
   by_cases h1 : (en.table.lookup e.id).isSome = true
   · simp only [h1, ite_true]; rfl
   · simp only [h1, Bool.false_eq_true, ite_false]
