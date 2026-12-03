@@ -8,6 +8,7 @@ import secrets
 import subprocess
 import threading
 import time
+import replica_presence
 from dataclasses import dataclass
 from collections import OrderedDict
 from live_history import key, schedule, step_data
@@ -99,11 +100,7 @@ class CanvasRoom:
     def client(self, token):
         if not is_token(token):
             raise ValueError('Invalid browser identity')
-        if token not in self.clients:
-            if len(self.clients) >= 60:
-                raise ValueError('Canvas visitor limit reached')
-            self.clients[token] = {'id': len(self.clients)+1, 'seq': 0, 'seen': 0}
-        c = self.clients[token]
+        c = replica_presence.acquire(self.clients, token)
         diagnostics.presence('canvas', c)
         c['seen'] = time.monotonic()
         return c
@@ -114,7 +111,7 @@ class CanvasRoom:
     def state(self, token):
         c = self.client(token)
         v = self.versions[self.head]
-        active = [{'id': x['id'], 'name': f"Guest {x['id']}"} for x in self.clients.values() if time.monotonic()-x['seen'] < 8]
+        active = replica_presence.participants(self.clients)
         return {'epoch': self.epoch, 'version': self.head, 'replica': c['id'], 'strokes': self.strokes(v.order), 'event_count': len(v.events), 'participants': active}
 
     def store(self, v):

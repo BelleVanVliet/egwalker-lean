@@ -10,6 +10,7 @@ import re
 import secrets
 import threading
 import time
+import replica_presence
 from urllib.parse import urlsplit
 
 import server as sandbox
@@ -22,7 +23,6 @@ from collections import OrderedDict
 ROOT = Path(__file__).resolve().parent / 'static'
 MAX_TEXT = 500
 MAX_EVENTS = 1000
-MAX_CLIENTS = 60
 MAX_BODY = 48000
 TOKEN = re.compile(r'[a-f0-9]{32}\Z')
 LOCK = threading.RLock()
@@ -78,11 +78,7 @@ class Room:
     def client(self, token):
         if not isinstance(token, str) or not TOKEN.fullmatch(token):
             raise ValueError('Invalid browser identity')
-        if token not in self.clients:
-            if len(self.clients) >= MAX_CLIENTS:
-                raise ValueError('Demo visitor limit reached; restart the local server to clear it.')
-            self.clients[token] = {'id': len(self.clients) + 1, 'seq': 0, 'seen': 0}
-        c = self.clients[token]
+        c = replica_presence.acquire(self.clients, token)
         diagnostics.presence('text', c)
         c['seen'] = time.monotonic()
         return c
@@ -90,7 +86,7 @@ class Room:
     def state(self, token):
         c = self.client(token)
         v = self.versions[self.head]
-        active = [{'id': x['id'], 'name': f"Guest {x['id']}"} for x in self.clients.values() if time.monotonic() - x['seen'] < 8]
+        active = replica_presence.participants(self.clients)
         return {'epoch': self.epoch, 'version': self.head, 'text': v.text, 'event_count': len(v.events), 'replica': c['id'], 'participants': active, 'max_text': MAX_TEXT, 'max_events': MAX_EVENTS}
 
     def history(self):

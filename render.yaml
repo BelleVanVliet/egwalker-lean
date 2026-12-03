@@ -8,7 +8,7 @@ services:
     dockerfilePath: ./egwalker-playground/Dockerfile
     dockerContext: .
     plan: free
-    autoDeploy: false
+    autoDeploy: true
     healthCheckPath: /healthz
     envVars:
       - key: LEAN_TIMEOUT_SECONDS

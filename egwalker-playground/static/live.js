@@ -3,7 +3,34 @@ const $ = id => document.getElementById(id);
 const doc = $('document');
 const colors = ['#5752bf','#209e8c','#8c69d6','#cb7a32','#3578b4','#bb547f'];
 const token = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x=>x.toString(16).padStart(2,'0')).join('');
-const client = token(); // each tab is a distinct replica
+
+// Per-tab, per-workspace identity. Locks prevent duplicated tabs from sharing it.
+async function egReplicaToken(workspace, fresh) {
+  const key = 'egwalker.replica.v1.' + workspace;
+  let candidate;
+  try { candidate = sessionStorage.getItem(key); } catch (_) {}
+  if (!/^[a-f0-9]{32}$/.test(candidate || '')) candidate = fresh();
+  const save = value => { try { sessionStorage.setItem(key, value); } catch (_) {} return value; };
+  if (!navigator.locks || !navigator.locks.request) {
+    // Without exclusive locks, reuse only on reload; other navigations get fresh IDs.
+    const nav = performance.getEntriesByType('navigation')[0];
+    return save(nav && nav.type === 'reload' ? candidate : fresh());
+  }
+  for (;;) {
+    const acquired = await new Promise(resolve => {
+      navigator.locks.request('egwalker.replica.' + workspace + '.' + candidate,
+        {ifAvailable: true}, lock => {
+          resolve(!!lock);
+          if (lock) return new Promise(() => {}); // released when the page is destroyed
+        }).catch(() => resolve(null));
+    });
+    if (acquired === null) return save(fresh());
+    if (acquired) return save(candidate);
+    candidate = fresh();
+  }
+}
+
+const client = egReplicaToken("text", token);
 let epoch = null, pollBusy = false, transition = 0, blocked = false, connected = false, version = null, baseText = '', lastText = '', pending = null, unsent = [], busy = false, manualOffline = false, composing = false, before = null, timer = null, retry = null, ready = false, maxText = 500;
 const cp = s => Array.from(s);
 const cpIndex = (s,n) => cp(s.slice(0,n)).length;
@@ -24,10 +51,10 @@ function note(message=''){$('notice').textContent=message; $('notice').hidden=!m
 function saveLabel(){ $('saveStatus').textContent=blocked?'Draft not submitted · copy before reloading':manualOffline?'Offline · changes stay in this tab':pending||unsent.length?'Saving changes…':ready&&connected?'All changes synchronized':'Connecting…'; $('charCount').textContent=`${cp(doc.value).length} characters`; }
 function renderPresence(s){
   const count=s.participants.length; $('participantCount').textContent=`${count} collaborator${count===1?'':'s'}`;
-  $('avatars').replaceChildren(...s.participants.slice(0,8).map(p=>{const el=document.createElement('span');el.className='avatar';el.style.background=colors[(p.id-1)%colors.length];el.textContent=p.id;el.title=p.name+(p.id===s.replica?' (you)':'');return el;}));
+  $('avatars').replaceChildren(...s.participants.slice(0,8).map(p=>{const el=document.createElement('span');el.className='avatar';el.style.background=colors[(p.id-1)%colors.length];el.textContent=p.guest??p.id;el.title=p.name+` (replica ${p.id})`+(p.id===s.replica?' (you)':'');return el;}));
 }
 async function api(endpoint, body={}){
-  const response=await fetch('/live-api/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client,...body}),cache:'no-store',signal:AbortSignal.timeout(35000)});
+  const response=await fetch('/live-api/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client:await client,...body}),cache:'no-store',signal:AbortSignal.timeout(35000)});
   const s=await response.json(); if(!response.ok){const e=Error(s.error||'Request failed');e.httpStatus=response.status;throw e;} return s;
 }
 function replaceText(s){
