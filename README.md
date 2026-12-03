@@ -9,6 +9,8 @@ satisfies the strong list specification for collaborative text editing.
 Developed for CSCI 5535 (Foundations of Programming Languages) at the
 University of Colorado Boulder.
 
+**[Try the live demo at belle.rocks/eg-walker](https://belle.rocks/eg-walker)**
+
 ## Contributions
 
 - Formalization of event graphs, causal dependencies, editing operations,
@@ -65,6 +67,10 @@ cat out.txt
 The Lean project has no external package dependencies.
 
 ## Interactive playground
+
+**[Try the live demo at belle.rocks/eg-walker](https://belle.rocks/eg-walker)**
+
+### Run locally
 
 ```sh
 cd egwalker-playground
