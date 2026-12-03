@@ -99,6 +99,77 @@ python3 bench/live_session_bench.py
 
 Each event is stored once (versions keep frontier/count). Lean checkpoints are
 pinned every `LIVE_ANCHOR_EVENTS` (150) events on the head chain, so offline
-replicas rebuild from a nearby ancestor. `LIVE_MAX_EVENTS` defaults to 1500:
-the verified step costs O(n²) per event, and a cold Lean rebuild at 2000-3000
-events took 73-84 s locally (`python3 bench/history_bench.py 1000 2000`).
+replicas rebuild from a nearby ancestor. (The 1500-event default chosen on that
+branch is superseded below.)
+
+## Fast verified session (playground/integration)
+
+The live session now runs `extendFast` (`lean-engine/LiveFast.lean`,
+`LiveInsert.lean`) instead of `extendEntry`. It computes the same values with
+better data structures, and Lean proves it equal to the verified step:
+
+| Cost in the verified step | Was | Now | Proof |
+|---|---|---|---|
+| parent closure (`pvFromTable`/`unionIds`), target check, retreat/advance selection | O(n²) list scans per event | hash sets/map, O(n) | `extendFast_sim` |
+| closure table memory | full causal past copied per event, O(n²) | single-parent events share the parent's list | `pvTarget_rel`, `tableOK_step` |
+| anchor positions, prepare gap, insertion scan (`items[i]?` inside loops over `i`) | O(n²) per insertion | `items.toArray` once, O(1) access | `applyNewEventFast_eq` |
+
+`LiveFastProof.lean` (standard axioms only, no `sorry`):
+* `applyNewEventFast_eq : applyNewEventFast s e = applyNewEvent s e`;
+* `extendFast_sim`: `extendFast` and `extendEntry` fail together with the
+  same message, or both succeed with **identical** `ReplayContext`s;
+* `fastSession_tagged`: for a structurally valid `G` and a topological arrival
+  order `L` covering it, if the replay of `G` succeeds, folding `extendFast`
+  over `L` gives `replayEgWalkerTagged G` (identities and characters).
+No EgWalker/ definition or theorem changed. Not machine-checked: that the
+adapter's runtime checks (fresh IDs, parents present) imply `StructurallyValid`
+and `TopoOrder`; JSON, caching, eviction and the Python server.
+
+The Python server keeps version frontiers/counts incrementally, and the
+history and diagnostics endpoints no longer scan the full history while
+holding the state lock.
+
+`LIVE_MAX_EVENTS` now defaults to **5000** (`LIVE_SESSION_VERSIONS`, 48, bounds
+cached states; memory grows with it).
+
+### Benchmark (local Mac, 10 cores; `bench/compare_bench.py`)
+
+Identical seeded workloads. `typing`: one user at the head. `multi`: 5 users,
+30% deletions, 30% of edits stay on the user's branch (concurrent history).
+Edit latency = p50 / p95 of the last 100 edits (each edit = branch + union
+replay). Offline = reconnect from the version at half the history. Cold = new
+Lean process rebuilding the head from lineage. Lean RSS from `ps`.
+
+| workload | events | main (deployed) p50/p95 ms | history-opt p50/p95 | integration p50/p95 | offline ms (hist-opt → integ.) | cold s (hist-opt → integ.) | Lean RSS MB (hist-opt / integ.) |
+|---|---|---|---|---|---|---|---|
+| typing | 1,000 | 13.6 / 29.2 | 14.0 / 30.5 | 0.7 / 1.7 | 133 → 15 | 2.4 → 0.15 | 51 / 43 |
+| typing | 2,000 | 63.8 / 137 | 72.2 / 136 | 1.0 / 1.6 | 856 → 39 | 18.3 → 0.44 | 76 / 66 |
+| typing | 5,000 | — | 482 / 931 | 2.5 / 4.8 | 4,888 → 105 | 315 → 2.4 | 108 / 127 |
+| typing | 10,000 | — | not reached (900 s budget) | 5.1 / 10.3 | — → 342 | — → 11.1 | — / 432 |
+| multi | 1,000 | 31.1 / 66.6 | 32.2 / 66.4 | 1.4 / 2.2 | 113 → 13 | 2.6 → 0.15 | 52 / 46 |
+| multi | 2,000 | 164 / 392 | 166 / 352 | 2.5 / 4.5 | 844 → 48 | 22.4 → 0.52 | 83 / 76 |
+| multi | 5,000 | — | 1,071 / 2,509 | 6.1 / 11.0 | 6,598 → 138 | 385 → 3.6 | 107 / 126 |
+| multi | 10,000 | — | — | 17.4 / 284 | — → 508 | — → 12.1 | — / 313 |
+
+The head's tagged document (SHA-256 of identities and characters) is identical
+across main, history-opt and integration at every size all three reached.
+State polls during a merge: max 33 ms on main at 2,000 events (frontier scans
+under the lock), ≤ 3 ms on integration at every size. Single 5,000-event
+sequential replay in one call: 510 s / 290 MB peak (old engine) vs 2.1 s / 42 MB.
+Render's free instance is slower and has 512 MB for the whole container, so
+these local numbers are an upper bound on speed there.
+
+```sh
+(cd lean-engine && lake build live-session LiveFastProof)
+python3 bench/compare_bench.py --root . --binary lean-engine/.lake/build/bin/live-session \
+    --label integration 500 1000 2000 5000 10000
+```
+
+### Not integrated: critical-version (checkpoint) replay
+
+`research/critical-version-replay` proves checkpoint replay equal to the
+tagged replay only along the canonical schedule, with critical versions
+decided from the *final* graph. Live use still needs (a) a proof that a
+checkpoint stays valid for each arriving event (its causal past contains the
+checkpoint) with a fallback to this session otherwise, and (b) the
+arrival-order version of the simulation. It stays on its branch.
