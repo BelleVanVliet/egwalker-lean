@@ -1,4 +1,4 @@
-# Eg-walker Playground (optional, not part of the formalization)
+# Eg-walker Playground
 
 A web page for exploring event graphs and Eg-walker's replay. **Every document
 it shows is computed by the formally verified Lean implementation** in
@@ -10,6 +10,8 @@ verified. The playground is not needed to build or check the proofs.
 | --- | --- | --- |
 | **Replicas / merge editor** (top of the page): add replicas, take them offline, edit, reconnect; each replica's text, the merged preview, the document replay, retreat/advance per step and the character records | The compiled Lean engine `lean-engine/` running **`replayFastState`**, live, on every request | The merge is. `replayFastState = replayEgWalkerState` on structurally valid graphs (`fast_replay_eq`), and that replay satisfies the strong list specification (`egWalker_satisfies_strong_list_spec`, `merged_document_correct`). The adapter, server and page are not. |
 | **Published Trace Replay Explorer** (lower panel): step through a prefix of the C2 editing trace | Frames precomputed offline by the Lean executable `replayEgWalkerTrace`, stored in `static/c2_replay.json` | The replay is Lean; the export glue and visualization are not verified. |
+
+For the shared live document and canvas, see [LIVE_README.md](LIVE_README.md).
 
 ## Launch locally
 
@@ -83,7 +85,7 @@ other's replicas.
 python3 -m unittest discover -s tests -v
 ```
 
-The 29 tests run against the compiled Lean binary:
+The original playground regression suite contains 29 tests:
 
 - `tests/test_lean_engine.py` (13 tests):
   - sequential editing;
@@ -150,7 +152,7 @@ over 120 s at 200 events) because they recompute `parentVersionIds` against
 the whole graph. Making the merge itself faster would mean changing verified
 code, which is out of scope.
 
-## Deploying on Render (not done; needs your approval)
+## Deploying on Render
 
 `Dockerfile` (in this directory) and `../render.yaml` (Render Blueprint) are
 ready. The image builds the Lean engine with the pinned toolchain and runs
@@ -171,11 +173,6 @@ Docker installed):
 docker build -f egwalker-playground/Dockerfile -t egwalker-playground .
 docker run --rm -p 8000:10000 egwalker-playground     # open http://localhost:8000
 ```
-
-Docker was not available on the machine where this was prepared. The image
-has therefore **not** been built yet. What was checked: the exact build
-context, minus `.dockerignore`d paths (2.5 MB), builds the engine from
-scratch with `lake build playground-engine`.
 
 Free Render instances sleep when idle; the first request after that takes
 longer. All sessions share one Lean process, so one long merge delays other

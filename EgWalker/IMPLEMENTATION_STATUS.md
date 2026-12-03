@@ -1,7 +1,6 @@
 # Implementation status
 
-Earlier versions of this file tracked candidate code before compilation. That
-history is in Git. This file describes the final state of each executable.
+This document summarizes the executable implementations and their guarantees.
 For the theorems and their exact assumptions see `PROOF_AUDIT.md` (Part I); for
 the proof structure see `PROOF_ARCHITECTURE.md`.
 

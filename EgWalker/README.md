@@ -335,7 +335,7 @@ python3 validation/native_validation.py --timeout 300 --modes fast --caps 2000 C
 
 The C2 and S1 traces are included (CC BY 4.0). The A1 and A2 traces have no
 license statement upstream and are therefore **not distributed** with this
-project, neither in its repository nor in the submission archive (see
+repository (see
 [Third-party material](#third-party-material-and-licenses)).
 
 **Limitation.** Out of the box, only the C2 (and S1) reference comparisons can
@@ -353,12 +353,6 @@ shasum -a 256 validation/data/A1.json validation/data/A2.json
 # de81b07d1a15cd8f8be32ca5ae78d308969b37f29db688b1746cc0561333bf19  validation/data/A1.json
 # d81efb97c3316c0b8d9555f26be2fcbe57e70f36b2e5fd38256e636a747bfba0  validation/data/A2.json
 python3 validation/native_validation.py --timeout 300 --modes fast --caps 2000 A2
-```
-
-To build the submission archive from the committed tree:
-
-```sh
-sh make_submission.sh           # writes dist/EgWalker-submission.zip
 ```
 
 ## Command-line tool: merging your own event graph
@@ -459,29 +453,17 @@ events take seconds to minutes (`fast` mode is the fastest).
   PROOF_AUDIT.md              current proof status, assumptions, history
   IMPLEMENTATION_STATUS.md    status of each executable
   DESIGN_DECISIONS.md         modeling decisions and their rationale
-  REFACTOR_OPPORTUNITIES.md   possible post-submission cleanups
-  ARCHITECTURE_ASSESSMENT.md  assessment and outcome of the proof redesign
   THIRD_PARTY_NOTICES.md      provenance and licenses of bundled material
 ```
 
 ## Third-party material and licenses
 
-The proofs and the executable use no third-party code. For validation only,
-the repository bundles the authors' TypeScript reference implementation
-(BSD-2-Clause, by Joseph Gentle; see
-[`validation/third_party/eg-walker-reference/LICENSE`](validation/third_party/eg-walker-reference/LICENSE))
-and editing traces from the Eg-walker paper's artifact. The *clownschool*
-(C2) and *automerge-paper* (S1) traces are licensed CC BY 4.0; attribution is
-in [`validation/data/ATTRIBUTION.md`](validation/data/ATTRIBUTION.md). Upstream
-states no license for the *node_nodecc* (A1) and *git-makefile* (A2) traces,
-nor for the reference implementation's test fixtures `am.json`,
-`conformance.json`, `node_nodecc-raw.json` and `git-makefile-raw.json`. These
-files and the A2-derived trace prefixes are therefore **not redistributed in
-the submission archive**; A1/A2 can be downloaded as shown above, and the
-reference fixtures are not used by this project (only by the reference's own
-test suite).
-Sources, licenses, modifications and open questions for every item are in
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Third-party code and editing traces are included solely for validation.
+They are not dependencies of the Lean implementation or proofs.
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for licenses and
+attribution. Additional validation datasets can be downloaded using the
+instructions above.
 
 ## References
 
