@@ -29,7 +29,15 @@ async function api(path, data = {}) {
     body: JSON.stringify(data)
   });
 
-  const result = await response.json();
+  let result;
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error(
+      `Server error ${response.status}: ${response.statusText || "no details"}`
+    );
+  }
 
   if (!response.ok) {
     throw new Error(result.error || "Request failed");
@@ -59,7 +67,17 @@ async function refresh() {
 }
 
 function submit(path, data = {}) {
+  return submitLatest(path, () => data);
+}
+
+function submitLatest(path, makeData) {
   return enqueue(async () => {
+    const data = makeData();
+
+    if (data === null) {
+      return;
+    }
+
     try {
       state = await api(path, data);
       selectedStep = state.trace.length - 1;
@@ -89,17 +107,26 @@ function scheduleEdit(replica, text) {
 }
 
 function commitEdit(replica) {
+  clearTimeout(pending.get(replica));
+  pending.delete(replica);
+
   if (!drafts.has(replica)) {
     return Promise.resolve();
   }
 
-  const text = drafts.get(replica);
-  drafts.delete(replica);
+  // Read the draft when the request actually starts, not now: keystrokes
+  // typed while an earlier Lean merge is running are sent together as one
+  // edit, so slow merges never build up a backlog of requests.
+  return submitLatest("edit", () => {
+    if (!drafts.has(replica)) {
+      return null;
+    }
 
-  clearTimeout(pending.get(replica));
-  pending.delete(replica);
+    const text = drafts.get(replica);
+    drafts.delete(replica);
 
-  return submit("edit", {replica, text});
+    return {replica, text};
+  });
 }
 
 async function flushEdits() {
@@ -672,6 +699,15 @@ function render() {
       JSON.stringify(state.merged_preview);
   }
 
+  if ($("engineinfo") && state.engine) {
+    $("engineinfo").textContent =
+      `Merged by verified Lean · ${state.engine.merge_ms} ms` +
+      (state.engine.merge_cached ? " (cached)" : "");
+
+    $("engineinfo").title =
+      `${state.engine.name}: ${state.engine.verified}`;
+  }
+
   if ($("mergeinfo")) {
     $("mergeinfo").textContent = state.synced
       ? "All replicas share the same history"
@@ -693,8 +729,9 @@ function render() {
   }
 
   if ($("traceTotal")) {
-    $("traceTotal").textContent =
-      `${state.trace.length} steps`;
+    $("traceTotal").textContent = state.trace_omitted
+      ? `trace hidden above ${state.trace_limit} events`
+      : `${state.trace.length} steps`;
   }
 
   renderGraph();

@@ -1,0 +1,21 @@
+# Render Blueprint for the Eg-walker playground (optional; not needed for the
+# Lean formalization). Creating the service is a manual step in the Render
+# dashboard (New > Blueprint); nothing here deploys on its own.
+services:
+  - type: web
+    name: egwalker-playground
+    runtime: docker
+    dockerfilePath: ./egwalker-playground/Dockerfile
+    dockerContext: .
+    plan: free
+    autoDeploy: false
+    healthCheckPath: /healthz
+    envVars:
+      - key: LEAN_TIMEOUT_SECONDS
+        value: "10"
+      - key: PLAYGROUND_MAX_EVENTS
+        value: "600"
+      - key: PLAYGROUND_TRACE_LIMIT
+        value: "300"
+      - key: PLAYGROUND_MAX_SESSIONS
+        value: "200"

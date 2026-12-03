@@ -1,5 +1,5 @@
 /* Published dataset replay frames come from the executable Lean 4 algorithm.
- * The separate Python simulator is not used for these views.
+ * (The live replica editor uses the same Lean code, through server.py.)
  * Authors' TypeScript is used for final-document reference comparison only.
  */
 (() => {

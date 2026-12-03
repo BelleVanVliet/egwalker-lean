@@ -1,0 +1,13 @@
+# Docker build context is the repository root (see egwalker-playground/Dockerfile).
+.git
+**/.lake
+**/__pycache__
+**/.DS_Store
+**/node_modules
+# Not needed to build the playground engine:
+EgWalker/validation/data
+EgWalker/validation/generated
+EgWalker/validation/third_party
+egwalker-playground/generated
+egwalker-playground/data
+egwalker-playground/third_party
