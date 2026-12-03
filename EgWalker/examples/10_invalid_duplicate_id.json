@@ -1,0 +1,26 @@
+{
+  "format": "egwalker-lean-v1",
+  "description": "Invalid: two different events share the ID (1,0).",
+  "events": [
+    {
+      "id": {
+        "replica": 1,
+        "seq": 0
+      },
+      "parents": [],
+      "type": "insert",
+      "position": 0,
+      "value": "A"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 0
+      },
+      "parents": [],
+      "type": "insert",
+      "position": 0,
+      "value": "B"
+    }
+  ]
+}

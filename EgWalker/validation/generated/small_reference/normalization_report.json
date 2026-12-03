@@ -1,0 +1,11 @@
+{
+  "source": "validation/fixtures/synthetic_trace.json",
+  "source_sha256": "8634c7d3ad11d4dadac51323bfeca1836e46cec421a4d08d494ffe8623f40c38",
+  "transactions": 2,
+  "events": 2,
+  "truncated": false,
+  "agents": {
+    "0": 1,
+    "1": 2
+  }
+}

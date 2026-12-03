@@ -1,0 +1,21 @@
+{
+  "format": "egwalker-lean-v1",
+  "description": "Invalid: the parent event (1,0) is missing.",
+  "events": [
+    {
+      "id": {
+        "replica": 1,
+        "seq": 1
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 0
+        }
+      ],
+      "type": "insert",
+      "position": 0,
+      "value": "Z"
+    }
+  ]
+}

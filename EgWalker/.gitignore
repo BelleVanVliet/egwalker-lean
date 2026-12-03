@@ -1,0 +1,20 @@
+# Lake / Lean build artifacts (never tracked; removed from all history)
+.lake/
+# Python bytecode and editor/merge backups
+__pycache__/
+*.pyc
+*.orig
+*.rej
+*.bak
+*~
+*.swp
+.DS_Store
+# Build/run logs (regenerate with the commands in README.md)
+*.log
+# Third-party JS dependencies
+node_modules/
+# Regenerable native-validation workspaces (results are in native_results.json)
+validation/generated/native_*/
+
+# Submission archive output
+dist/

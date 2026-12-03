@@ -1,0 +1,6 @@
+{
+  "C2_url": "https://raw.githubusercontent.com/josephg/egwalker-paper/master/datasets/C2.json",
+  "C2_sha256": "130f86013d72b558571d0a41edd9d56024a04b47311210dabeca99217b608154",
+  "reference_url": "https://github.com/josephg/eg-walker-reference.git",
+  "reference_commit": "7287f4bc2c054984838b3582a27b4fea8f6d8161"
+}

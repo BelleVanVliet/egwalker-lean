@@ -1,0 +1,36 @@
+{
+  "format": "egwalker-lean-v1",
+  "description": "Invalid: two events that are each other's parent (causal cycle).",
+  "events": [
+    {
+      "id": {
+        "replica": 1,
+        "seq": 0
+      },
+      "parents": [
+        {
+          "replica": 2,
+          "seq": 0
+        }
+      ],
+      "type": "insert",
+      "position": 0,
+      "value": "A"
+    },
+    {
+      "id": {
+        "replica": 2,
+        "seq": 0
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 0
+        }
+      ],
+      "type": "insert",
+      "position": 0,
+      "value": "B"
+    }
+  ]
+}

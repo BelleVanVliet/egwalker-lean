@@ -1,0 +1,919 @@
+{
+  "format": "egwalker-lean-v1",
+  "events": [
+    {
+      "id": {
+        "replica": 1,
+        "seq": 0
+      },
+      "parents": [],
+      "type": "insert",
+      "position": 0,
+      "value": "\\"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 1
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 0
+        }
+      ],
+      "type": "insert",
+      "position": 1,
+      "value": "d"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 2
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 1
+        }
+      ],
+      "type": "insert",
+      "position": 2,
+      "value": "o"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 3
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 2
+        }
+      ],
+      "type": "insert",
+      "position": 3,
+      "value": "c"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 4
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 3
+        }
+      ],
+      "type": "insert",
+      "position": 4,
+      "value": "u"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 5
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 4
+        }
+      ],
+      "type": "insert",
+      "position": 5,
+      "value": "m"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 6
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 5
+        }
+      ],
+      "type": "insert",
+      "position": 6,
+      "value": "e"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 7
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 6
+        }
+      ],
+      "type": "insert",
+      "position": 7,
+      "value": "n"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 8
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 7
+        }
+      ],
+      "type": "insert",
+      "position": 8,
+      "value": "t"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 9
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 8
+        }
+      ],
+      "type": "insert",
+      "position": 9,
+      "value": "c"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 10
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 9
+        }
+      ],
+      "type": "insert",
+      "position": 10,
+      "value": "l"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 11
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 10
+        }
+      ],
+      "type": "insert",
+      "position": 11,
+      "value": "a"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 12
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 11
+        }
+      ],
+      "type": "insert",
+      "position": 12,
+      "value": "s"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 13
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 12
+        }
+      ],
+      "type": "insert",
+      "position": 13,
+      "value": "s"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 14
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 13
+        }
+      ],
+      "type": "insert",
+      "position": 14,
+      "value": "["
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 15
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 14
+        }
+      ],
+      "type": "insert",
+      "position": 15,
+      "value": "a"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 16
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 15
+        }
+      ],
+      "type": "insert",
+      "position": 16,
+      "value": "4"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 17
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 16
+        }
+      ],
+      "type": "insert",
+      "position": 17,
+      "value": "p"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 18
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 17
+        }
+      ],
+      "type": "insert",
+      "position": 18,
+      "value": "a"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 19
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 18
+        }
+      ],
+      "type": "insert",
+      "position": 19,
+      "value": "p"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 20
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 19
+        }
+      ],
+      "type": "insert",
+      "position": 20,
+      "value": "e"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 21
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 20
+        }
+      ],
+      "type": "insert",
+      "position": 21,
+      "value": "r"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 22
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 21
+        }
+      ],
+      "type": "insert",
+      "position": 22,
+      "value": ","
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 23
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 22
+        }
+      ],
+      "type": "insert",
+      "position": 23,
+      "value": "t"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 24
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 23
+        }
+      ],
+      "type": "insert",
+      "position": 24,
+      "value": "w"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 25
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 24
+        }
+      ],
+      "type": "insert",
+      "position": 25,
+      "value": "o"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 26
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 25
+        }
+      ],
+      "type": "insert",
+      "position": 26,
+      "value": "c"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 27
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 26
+        }
+      ],
+      "type": "insert",
+      "position": 27,
+      "value": "o"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 28
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 27
+        }
+      ],
+      "type": "insert",
+      "position": 28,
+      "value": "l"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 29
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 28
+        }
+      ],
+      "type": "insert",
+      "position": 29,
+      "value": "u"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 30
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 29
+        }
+      ],
+      "type": "insert",
+      "position": 30,
+      "value": "m"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 31
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 30
+        }
+      ],
+      "type": "insert",
+      "position": 31,
+      "value": "n"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 32
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 31
+        }
+      ],
+      "type": "insert",
+      "position": 32,
+      "value": ","
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 33
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 32
+        }
+      ],
+      "type": "insert",
+      "position": 33,
+      "value": "1"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 34
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 33
+        }
+      ],
+      "type": "insert",
+      "position": 34,
+      "value": "0"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 35
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 34
+        }
+      ],
+      "type": "insert",
+      "position": 35,
+      "value": "p"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 36
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 35
+        }
+      ],
+      "type": "insert",
+      "position": 36,
+      "value": "t"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 37
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 36
+        }
+      ],
+      "type": "insert",
+      "position": 37,
+      "value": "]"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 38
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 37
+        }
+      ],
+      "type": "insert",
+      "position": 38,
+      "value": "{"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 39
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 38
+        }
+      ],
+      "type": "insert",
+      "position": 39,
+      "value": "a"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 40
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 39
+        }
+      ],
+      "type": "insert",
+      "position": 40,
+      "value": "r"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 41
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 40
+        }
+      ],
+      "type": "insert",
+      "position": 41,
+      "value": "t"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 42
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 41
+        }
+      ],
+      "type": "insert",
+      "position": 42,
+      "value": "i"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 43
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 42
+        }
+      ],
+      "type": "insert",
+      "position": 43,
+      "value": "c"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 44
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 43
+        }
+      ],
+      "type": "insert",
+      "position": 44,
+      "value": "l"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 45
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 44
+        }
+      ],
+      "type": "insert",
+      "position": 45,
+      "value": "e"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 46
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 45
+        }
+      ],
+      "type": "insert",
+      "position": 46,
+      "value": "}"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 47
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 46
+        }
+      ],
+      "type": "insert",
+      "position": 47,
+      "value": "\n"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 48
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 47
+        }
+      ],
+      "type": "insert",
+      "position": 48,
+      "value": "\\"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 49
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 48
+        }
+      ],
+      "type": "insert",
+      "position": 49,
+      "value": "u"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 50
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 49
+        }
+      ],
+      "type": "insert",
+      "position": 50,
+      "value": "s"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 51
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 50
+        }
+      ],
+      "type": "insert",
+      "position": 51,
+      "value": "e"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 52
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 51
+        }
+      ],
+      "type": "insert",
+      "position": 52,
+      "value": "p"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 53
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 52
+        }
+      ],
+      "type": "insert",
+      "position": 53,
+      "value": "a"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 54
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 53
+        }
+      ],
+      "type": "insert",
+      "position": 54,
+      "value": "c"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 55
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 54
+        }
+      ],
+      "type": "insert",
+      "position": 55,
+      "value": "k"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 56
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 55
+        }
+      ],
+      "type": "insert",
+      "position": 56,
+      "value": "a"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 57
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 56
+        }
+      ],
+      "type": "insert",
+      "position": 57,
+      "value": "g"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 58
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 57
+        }
+      ],
+      "type": "insert",
+      "position": 58,
+      "value": "e"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 59
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 58
+        }
+      ],
+      "type": "insert",
+      "position": 59,
+      "value": "{"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 60
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 59
+        }
+      ],
+      "type": "delete",
+      "position": 59
+    }
+  ],
+  "agents": {
+    "0": 1
+  },
+  "completedTransactions": 0,
+  "truncated": true
+}

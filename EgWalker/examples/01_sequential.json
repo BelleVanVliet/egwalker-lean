@@ -1,0 +1,60 @@
+{
+  "format": "egwalker-lean-v1",
+  "description": "One author types 'cat' and deletes the 'a'.",
+  "events": [
+    {
+      "id": {
+        "replica": 1,
+        "seq": 0
+      },
+      "parents": [],
+      "type": "insert",
+      "position": 0,
+      "value": "c"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 1
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 0
+        }
+      ],
+      "type": "insert",
+      "position": 1,
+      "value": "a"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 2
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 1
+        }
+      ],
+      "type": "insert",
+      "position": 2,
+      "value": "t"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 3
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 2
+        }
+      ],
+      "type": "delete",
+      "position": 1
+    }
+  ]
+}

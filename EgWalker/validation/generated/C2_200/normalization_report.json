@@ -1,0 +1,11 @@
+{
+  "source": "validation/data/C2.json",
+  "source_sha256": "130f86013d72b558571d0a41edd9d56024a04b47311210dabeca99217b608154",
+  "transactions": 37,
+  "events": 180,
+  "truncated": true,
+  "agents": {
+    "0": 1,
+    "2": 2
+  }
+}

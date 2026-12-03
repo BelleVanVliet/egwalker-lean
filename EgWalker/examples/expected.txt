@@ -1,0 +1,13 @@
+# file                              expected result of: egwalker-validate <mode> <file> out.txt
+# "ok:<text>" = exit 0 and out.txt contains <text> exactly (no trailing newline)
+# "reject"    = exit 1 (replay returns none; nothing is written)
+01_sequential.json                  ok:ct
+02_concurrent_insertions.json       ok:AB
+03_concurrent_insert_delete.json    ok:X
+04_concurrent_deletions.json        ok:
+05_divergent_merge.json             ok:Hello world!
+06_divergent_merge_permuted.json    ok:Hello world!
+07_invalid_missing_parent.json      reject
+08_invalid_index.json               reject
+09_invalid_cycle.json               reject
+10_invalid_duplicate_id.json        reject

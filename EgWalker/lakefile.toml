@@ -1,0 +1,20 @@
+name = "EgWalker"
+version = "0.1.0"
+defaultTargets = ["egwalker"]
+
+[[lean_lib]]
+name = "EgWalker"
+
+[[lean_exe]]
+name = "egwalker"
+root = "Main"
+
+# [[lean_exe]]
+# name = "c2validation"
+# root = "C2ValidationMain"
+# srcDir = "validation/generated"
+
+[[lean_exe]]
+name = "egwalker-validate"
+root = "ValidationDriver"
+srcDir = "validation/native"

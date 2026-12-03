@@ -1,0 +1,16 @@
+{
+  "format": "egwalker-lean-v1",
+  "description": "Invalid: insertion at index 3 of an empty document.",
+  "events": [
+    {
+      "id": {
+        "replica": 1,
+        "seq": 0
+      },
+      "parents": [],
+      "type": "insert",
+      "position": 3,
+      "value": "Z"
+    }
+  ]
+}

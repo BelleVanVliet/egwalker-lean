@@ -1,0 +1,18 @@
+# Internal lemmas removed by the proof redesign (December 2026), with their replacement.
+# Each was an induction driver over the schedule (or a helper of one) whose
+# content is now the generic `lockstep` / `forward` / `ifold_invariant`
+# (Proofs/Simulation/Lockstep.lean) plus a one-step lemma. None is used by
+# validation programs or named in validation/AxiomCheck.lean.
+# name	replacement
+EgWalker.sim_fold	lockstep + PostCritical.sim (compressed_continuation)
+EgWalker.tombSucc_fold	ifold_invariant + PostCritical.step (PostCritical.fold)
+EgWalker.compressed_replay_eq.dels_persist	PostInv.dels0 carried by PostCritical (PostCritical.invisible)
+EgWalker.online_sim	lockstep + online_step
+EgWalker.seq_fold	forward + seq_sim_step
+EgWalker.gfold	forward + PostCritical.gstep
+EgWalker.ffold	lockstep + frel_step (cleared_continuation)
+EgWalker.ffold_rev	lockstep + frel_step (cleared_continuation)
+EgWalker.fstep_det	optRel_of_forward_backward (frel_step)
+EgWalker.fastFold_congr	lockstep + fast_step (fast_replay_eq)
+EgWalker.fastFold_congr_back	lockstep + fast_step (fast_replay_eq)
+EgWalker.optWalk_sim	lockstep + opt_step (optimized_replay_eq)

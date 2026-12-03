@@ -1,0 +1,9 @@
+{
+  "startContent": "",
+  "endContent": "AB",
+  "numAgents": 2,
+  "txns": [
+    {"agent": 0, "parents": [], "patches": [[0, 0, "A"]]},
+    {"agent": 1, "parents": [], "patches": [[0, 0, "B"]]}
+  ]
+}

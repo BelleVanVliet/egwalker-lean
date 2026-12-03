@@ -1,0 +1,214 @@
+{
+  "format": "egwalker-lean-v1",
+  "description": "Shared 'hello'; replica 1 types ' world' while replica 2 concurrently replaces 'h' with 'H'; replica 1 then merges and types '!'.",
+  "events": [
+    {
+      "id": {
+        "replica": 1,
+        "seq": 0
+      },
+      "parents": [],
+      "type": "insert",
+      "position": 0,
+      "value": "h"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 1
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 0
+        }
+      ],
+      "type": "insert",
+      "position": 1,
+      "value": "e"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 2
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 1
+        }
+      ],
+      "type": "insert",
+      "position": 2,
+      "value": "l"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 3
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 2
+        }
+      ],
+      "type": "insert",
+      "position": 3,
+      "value": "l"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 4
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 3
+        }
+      ],
+      "type": "insert",
+      "position": 4,
+      "value": "o"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 5
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 4
+        }
+      ],
+      "type": "insert",
+      "position": 5,
+      "value": " "
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 6
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 5
+        }
+      ],
+      "type": "insert",
+      "position": 6,
+      "value": "w"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 7
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 6
+        }
+      ],
+      "type": "insert",
+      "position": 7,
+      "value": "o"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 8
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 7
+        }
+      ],
+      "type": "insert",
+      "position": 8,
+      "value": "r"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 9
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 8
+        }
+      ],
+      "type": "insert",
+      "position": 9,
+      "value": "l"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 10
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 9
+        }
+      ],
+      "type": "insert",
+      "position": 10,
+      "value": "d"
+    },
+    {
+      "id": {
+        "replica": 2,
+        "seq": 0
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 4
+        }
+      ],
+      "type": "delete",
+      "position": 0
+    },
+    {
+      "id": {
+        "replica": 2,
+        "seq": 1
+      },
+      "parents": [
+        {
+          "replica": 2,
+          "seq": 0
+        }
+      ],
+      "type": "insert",
+      "position": 0,
+      "value": "H"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 11
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 10
+        },
+        {
+          "replica": 2,
+          "seq": 1
+        }
+      ],
+      "type": "insert",
+      "position": 11,
+      "value": "!"
+    }
+  ]
+}

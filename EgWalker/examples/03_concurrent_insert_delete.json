@@ -1,0 +1,45 @@
+{
+  "format": "egwalker-lean-v1",
+  "description": "Replica 2 inserts 'X' before 'A' while replica 1 concurrently deletes 'A' (index 0 in its own version).",
+  "events": [
+    {
+      "id": {
+        "replica": 1,
+        "seq": 0
+      },
+      "parents": [],
+      "type": "insert",
+      "position": 0,
+      "value": "A"
+    },
+    {
+      "id": {
+        "replica": 2,
+        "seq": 0
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 0
+        }
+      ],
+      "type": "insert",
+      "position": 0,
+      "value": "X"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 1
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 0
+        }
+      ],
+      "type": "delete",
+      "position": 0
+    }
+  ]
+}

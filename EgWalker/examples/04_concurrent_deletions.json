@@ -1,0 +1,44 @@
+{
+  "format": "egwalker-lean-v1",
+  "description": "Two replicas concurrently delete the same character.",
+  "events": [
+    {
+      "id": {
+        "replica": 1,
+        "seq": 0
+      },
+      "parents": [],
+      "type": "insert",
+      "position": 0,
+      "value": "A"
+    },
+    {
+      "id": {
+        "replica": 1,
+        "seq": 1
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 0
+        }
+      ],
+      "type": "delete",
+      "position": 0
+    },
+    {
+      "id": {
+        "replica": 2,
+        "seq": 0
+      },
+      "parents": [
+        {
+          "replica": 1,
+          "seq": 0
+        }
+      ],
+      "type": "delete",
+      "position": 0
+    }
+  ]
+}

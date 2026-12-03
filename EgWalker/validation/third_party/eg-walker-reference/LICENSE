@@ -1,0 +1,47 @@
+NOTE (added by the EgWalker Lean formalization project; not an upstream file)
+
+This directory is an unmodified copy of
+https://github.com/josephg/eg-walker-reference at commit
+7287f4bc2c054984838b3582a27b4fea8f6d8161.
+
+Upstream declares its license only in package.json:
+    "license": "BSD-2-Clause"
+    "author": "Joseph Gentle <me@josephg.com> (https://josephg.com/)"
+The upstream repository contains no LICENSE file and states no copyright
+line or year. The standard BSD-2-Clause terms are reproduced below so that
+they travel with the code. The copyright notice they refer to is the
+upstream author attribution above; no year is given because none is stated
+upstream.
+
+The files in testdata/ are editing traces and fixtures, not code. Their
+licensing is described separately in THIRD_PARTY_NOTICES.md (sections 3
+and 5) of the EgWalker project; do not assume they are covered by this
+license.
+
+------------------------------------------------------------------------
+
+BSD 2-Clause License
+
+Software: eg-walker-reference, by Joseph Gentle
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.

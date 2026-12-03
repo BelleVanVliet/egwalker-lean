@@ -1,0 +1,26 @@
+{
+  "format": "egwalker-lean-v1",
+  "description": "Two replicas concurrently insert at index 0 of an empty document.",
+  "events": [
+    {
+      "id": {
+        "replica": 1,
+        "seq": 0
+      },
+      "parents": [],
+      "type": "insert",
+      "position": 0,
+      "value": "A"
+    },
+    {
+      "id": {
+        "replica": 2,
+        "seq": 0
+      },
+      "parents": [],
+      "type": "insert",
+      "position": 0,
+      "value": "B"
+    }
+  ]
+}
