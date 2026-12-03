@@ -31,7 +31,9 @@ async function egReplicaToken(workspace, fresh) {
 }
 
 const client = egReplicaToken("text", token);
-let epoch = null, pollBusy = false, transition = 0, blocked = false, connected = false, version = null, baseText = '', lastText = '', pending = null, unsent = [], busy = false, manualOffline = false, composing = false, before = null, timer = null, retry = null, ready = false, maxText = 500;
+let epoch = null, pollBusy = false, transition = 0, blocked = false, connected = false, version = null, baseText = '', lastText = '', pending = null, unsent = [], busy = false, manualOffline = false, composing = false, before = null, timer = null, retry = null, ready = false, maxText = 500, failures = 0;
+// Bounded exponential backoff with jitter: failed merges cannot flood the server.
+const backoff = () => Math.min(30000, 1500 * 2 ** Math.min(failures++, 5)) * (0.75 + Math.random() * 0.5);
 const cp = s => Array.from(s);
 const cpIndex = (s,n) => cp(s.slice(0,n)).length;
 function showTab(){
@@ -100,12 +102,12 @@ async function flush(){
   if(!pending)return;
   busy=true;transition++;$('offline').disabled=true;saveLabel();
   try{
-    const s=await api('edit',pending);pending=null;renderPresence(s);
+    const s=await api('edit',pending);pending=null;failures=0;renderPresence(s);
     if(manualOffline||unsent.length||composing){version=s.branch_version;baseText=s.branch_text;}
     else{version=s.version;baseText=s.text;replaceText(s.text);}
     if(!manualOffline){status('online','Connected');note();}
-  }catch(e){status(manualOffline?'offline':'waiting',manualOffline?'Offline':'Retrying');note(e.message+' Your draft is still here.');clearTimeout(retry);if(e.httpStatus===400){blocked=true;note(e.message+' Copy your draft before reloading.');}else if(!manualOffline)retry=setTimeout(flush,1800);}
-  finally{busy=false;$('offline').disabled=false;saveLabel();if(!blocked&&!pending&&unsent.length)schedule();}
+  }catch(e){status(manualOffline?'offline':'waiting',manualOffline?'Offline':'Retrying');note(e.message+' Your draft is still here.');clearTimeout(retry);if(e.httpStatus===400){blocked=true;note(e.message+' Copy your draft before reloading.');}else if(!manualOffline)retry=setTimeout(flush,backoff());}
+  finally{busy=false;$('offline').disabled=false;saveLabel();if(!blocked&&!pending&&unsent.length)schedule(failures?backoff():100);}
 }
 $('offline').onclick=async()=>{
   if(busy)return;transition++;manualOffline=!manualOffline; $('offlineLabel').textContent=manualOffline?'Reconnect':'Go offline';
