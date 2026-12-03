@@ -77,3 +77,20 @@ engine. The canvas is limited to 500 events and is stored in memory.
 This patch does not include Claude's separate sandbox integration or its
 Docker configuration. Merge that branch and test compatibility separately
 before deployment. No accounts, rich text, or persistent storage are added.
+
+## Incremental live merging (playground/performance)
+
+The live document now uses `lean-engine/live-session` (`LiveSession.lean`), a
+persistent Lean process that keeps the memoized replay state of recent
+versions and replays only each edit's new events with the unmodified
+`replayOneEventWith`/`pvFromTable` steps. `LiveSessionProof.lean` machine-checks
+that this fold equals `replayEgWalkerTagged` (`fastFold_topo_tagged`,
+`extendEntry_valid`). Merges run outside the state lock, so polls and presence
+stay responsive. If the binary is missing, the server falls back to the
+original whole-history Lean replay (`egwalker-validate fast`).
+
+```
+(cd lean-engine && lake build live-session LiveSessionProof)
+LIVE_TEST_LEAN=1 CANVAS_TEST_LEAN=1 python3 -m unittest discover -s tests -v
+python3 bench/live_session_bench.py
+```
