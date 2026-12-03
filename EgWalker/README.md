@@ -334,11 +334,17 @@ python3 validation/native_validation.py --timeout 300 --modes fast --caps 2000 C
 ```
 
 The C2 and S1 traces are included (CC BY 4.0). The A1 and A2 traces have no
-license statement upstream and are therefore **not included in the submission
-archive** (see [Third-party material](#third-party-material-and-licenses)). To
-reproduce the A2 rows of `validation/VALIDATION_README.md`, download them from
-the paper's artifact first; the SHA-256 values are those of the files used for
-the recorded results:
+license statement upstream and are therefore **not distributed** with this
+project, neither in its repository nor in the submission archive (see
+[Third-party material](#third-party-material-and-licenses)).
+
+**Limitation.** Out of the box, only the C2 (and S1) reference comparisons can
+be re-run. The A1/A2 rows of `validation/VALIDATION_README.md` and
+`validation/generated/native_results.json` are recorded results. To reproduce
+the A2 rows, download the traces yourself from the paper's artifact; the
+SHA-256 values are those of the files used for the recorded results. The
+proofs, the regression suite, the examples and the C2 comparison do not use
+A1/A2.
 
 ```sh
 curl -fL -o validation/data/A1.json https://raw.githubusercontent.com/josephg/egwalker-paper/master/datasets/A1.json
