@@ -7,10 +7,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from export_trace import write_lean_program
+from export_trace import lean_command, write_lean_program
 
 
 class LeanExporterTests(unittest.TestCase):
+    def test_interpreted_mode_runs_inside_lean_project(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            generated = Path(tmp) / 'LeanPlaygroundMain.lean'
+            generated.write_text('def main : IO Unit := pure ()', encoding='utf-8')
+            command, cwd = lean_command(generated, Path(tmp), 'interpreted')
+            self.assertEqual(command[:4], ['lake', 'env', 'lean', '--run'])
+            self.assertEqual(cwd, Path(tmp))
+            self.assertFalse((Path(tmp) / 'lean-exe').exists())
+
     def test_large_trace_is_chunked_and_json_is_qualified(self):
         events = []
         for i in range(2000):

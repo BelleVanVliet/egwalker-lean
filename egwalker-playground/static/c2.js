@@ -14,6 +14,15 @@
   let edges = [];
   let lanes = new Map();
   let loadVersion = 0;
+  // Only datasets whose license permits redistribution are published (see
+  // DATASET_ATTRIBUTION.md). A1/A2 have no upstream license statement.
+  const DATASETS = ['C2', 'S1'];
+  const CC_BY = '<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>';
+  const CREDITS = {
+    C2: `Dataset C2 (<em>clownschool</em>) by Joseph Gentle, from <a href="https://github.com/josephg/editing-traces" rel="noopener" target="_blank">josephg/editing-traces</a>, licensed ${CC_BY}.`,
+    S1: `Dataset S1 (<em>automerge-paper</em>) by Martin Kleppmann and Alastair R. Beresford, from <a href="https://github.com/automerge/automerge-perf" rel="noopener" target="_blank">automerge/automerge-perf</a>, licensed ${CC_BY}.`,
+  };
+  const CREDIT_SUFFIX = ' Copy taken from <a href="https://github.com/josephg/egwalker-paper" rel="noopener" target="_blank">josephg/egwalker-paper</a> <code>datasets/</code>; changed: truncated to a prefix, normalized, and replayed into per-event frames.';
 
   function stop() {
     if (timer !== null) clearInterval(timer);
@@ -159,9 +168,12 @@
     $('c2Help').classList.remove('ready');
     ['c2Back','c2Next','c2Play','c2Slider'].forEach(id => $(id).disabled = true);
     const dataset = $('c2Dataset').value;
+    $('c2Credit').innerHTML = CREDITS[dataset] ? CREDITS[dataset] + CREDIT_SUFFIX : '';
     try {
-      if (!['C2','S1','A1','A2'].includes(dataset)) throw Error('Unknown dataset');
-      const res = await fetch(`/${dataset.toLowerCase()}_replay.json`, {cache:'no-store'});
+      if (!DATASETS.includes(dataset)) throw Error('Unknown dataset');
+      // Relative URL: resolves under the page's own path, so it works both at
+      // the service root and behind a path prefix such as /eg-walker/.
+      const res = await fetch(`${dataset.toLowerCase()}_replay.json`);
       if (!res.ok) throw Error(`${dataset} Lean replay has not been generated yet (HTTP ${res.status})`);
       const incoming = await res.json();
       if (version !== loadVersion) return;
@@ -180,8 +192,8 @@
       update();
     } catch (error) {
       if (version !== loadVersion) return;
-      $('c2Status').textContent = 'Lean frames not installed';
-      $('c2Help').textContent = `${dataset} Lean animation unavailable. Run: MAX_EVENTS=2000 sh setup_replays.sh ${dataset}. ${error.message}`;
+      $('c2Status').textContent = 'Replay unavailable';
+      $('c2Help').textContent = `${dataset} Lean animation could not be loaded. ${error.message}`;
       $('c2Inspector').textContent = 'No Lean data loaded.';
       console.info(error.message);
     }

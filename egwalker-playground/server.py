@@ -465,10 +465,10 @@ class Handler(BaseHTTPRequestHandler):
             "style.css",
             "app.js",
             "c2.js",
+            # Only redistributable datasets (DATASET_ATTRIBUTION.md); A1/A2
+            # replays are never served even if generated locally.
             "c2_replay.json",
             "s1_replay.json",
-            "a1_replay.json",
-            "a2_replay.json",
         ):
             return self.send_error(404)
 

@@ -1,8 +1,9 @@
-# Regenerated locally by setup_replays.sh (not distributed)
+# Regenerated locally by setup_replays.sh (not distributed).
+# static/c2_replay.json and static/s1_replay.json ARE committed (CC BY 4.0,
+# see DATASET_ATTRIBUTION.md); A1/A2 have no upstream license and stay local.
 generated/
 data/
 third_party/
-static/s1_replay.json
 static/a1_replay.json
 static/a2_replay.json
 *.json.tmp
