@@ -1,0 +1,11 @@
+name = "canvas_engine"
+version = "0.1.0"
+defaultTargets = ["canvas-merge"]
+
+[[require]]
+name = "EgWalker"
+path = "../../EgWalker"
+
+[[lean_exe]]
+name = "canvas-merge"
+root = "CanvasEngine"

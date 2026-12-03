@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eg-walker</title>
+<link rel="stylesheet" href="/live.css">
+<link rel="stylesheet" href="/history.css">
+<script src="/live.js" defer></script>
+<script src="/history.js" defer></script>
+<link rel="stylesheet" href="/canvas.css">
+<script src="/canvas.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="/#live" aria-label="Eg-walker home">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 34 24 10 38 34 M11 34 38 34" fill="none" stroke="#343b70" stroke-width="2.6"/><circle cx="24" cy="10" r="6.5" fill="#5852bd"/><circle cx="11" cy="34" r="6.5" fill="#5852bd"/><circle cx="38" cy="34" r="6.5" fill="#22a89a"/></svg>
+    <span>Eg-walker<small>Collaborative editing</small></span>
+  </a>
+  <nav aria-label="Workspace"><button id="liveTab" class="tab selected" aria-current="page">Live document</button><button id="historyTab" class="tab">Live document history</button><button id="canvasTab" class="tab">Live canvas</button><button id="sandboxTab" class="tab">Playground</button></nav>
+  <span class="tagline">Explore concurrent editing</span>
+</header>
+<section id="livePanel" aria-label="Live document">
+  <div class="statusbar">
+    <div class="statusgroup"><span id="connection" class="connection" data-state="waiting"><i></i><span id="statusText">Connecting</span></span><span class="separator"></span><span id="participantCount">Connecting to document</span></div>
+    <div class="rightgroup"><div id="avatars" class="avatars" aria-label="Participants"></div><button id="share" class="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 2 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0)"/></svg><span>Share link</span></button><button id="offline" class="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3 21 21M2 8a16 16 0 0 1 18-1M5 12a11 11 0 0 1 10-2m-7 6a6 6 0 0 1 4-1m0 4h.01M19 12l3-4"/></svg><span id="offlineLabel">Go offline</span></button></div>
+  </div>
+  <main class="workspace">
+    <div id="notice" class="notice" role="status" hidden></div>
+    <article class="paper"><h1>Shared document</h1><textarea id="document" aria-label="Shared editable document" spellcheck="false" placeholder="Start typing…" disabled></textarea><footer class="paperfooter"><span id="saveStatus">Connecting…</span><span id="charCount">0 characters</span></footer></article>
+    <p class="workspacehint">Anyone with the link can edit. Use offline mode to create independent edits, then reconnect.</p>
+  </main>
+</section>
+<section id="historyPanel" hidden aria-label="Live document history">
+  <main class="history-workspace">
+    <div class="history-heading"><div><h1>Live document history</h1><p>Explore the causal graph of the shared document and replay its edits.</p></div><button class="button" id="historyRefresh">Refresh history</button></div>
+    <div id="historyNotice" role="status" class="history-notice"></div>
+    <section class="history-card"><div class="history-card-head"><h2>Event graph</h2><span id="historyCount"></span></div><div id="historyLegend" class="history-legend"></div><div id="historyGraph" class="history-graph" tabindex="0" aria-label="Scrollable causal event graph"></div><p class="history-caption">Each node is an edit. Arrows connect causal parents to children. Select a node to inspect that replay step.</p></section>
+    <section class="history-card"><div class="history-controls"><button class="button" id="historyPrev" aria-label="Previous event">←</button><button class="button" id="historyPlay">Play</button><button class="button" id="historyNext" aria-label="Next event">→</button><input type="range" id="historySlider" min="0" max="0" value="0" aria-label="Replay step"><span id="historyStep">0 / 0</span></div><div class="history-views"><div><h3>Prepare before</h3><pre id="historyPrepare">—</pre><h3>Prepare after</h3><pre id="historyAfter">—</pre></div><div><h3>Effect after</h3><pre id="historyEffect">—</pre></div></div><div class="history-detail"><div><b>Selected event</b><span id="historyEvent">—</span></div><div><b>Parents</b><span id="historyParents">—</span></div><div><b>Retreat</b><span id="historyRetreat">—</span></div><div><b>Advance</b><span id="historyAdvance">—</span></div></div><p class="history-caption">Documents are reconstructed by replaying causal subsets with the Lean executable. The graph is a snapshot; refresh to include new edits. Replay order is causal, not wall-clock arrival order.</p></section>
+  </main>
+</section>
+<section id="sandboxPanel" hidden aria-label="Playground"><iframe id="sandboxFrame" title="Educational replica playground"></iframe></section>
+<section id="canvasPanel" hidden aria-label="Live canvas">
+  <div class="statusbar"><div class="statusgroup"><span id="canvasConnection" class="connection" data-state="waiting"><i></i><span id="canvasStatus">Connecting</span></span><span class="separator"></span><span id="canvasCount">Connecting to canvas</span></div><div class="rightgroup"><button id="canvasShare" class="button">Share link</button><button id="canvasOffline" class="button" disabled>Go offline</button></div></div>
+  <main class="canvas-workspace">
+    <div id="canvasNotice" class="notice" role="status" hidden></div>
+    <div class="canvas-toolbar" aria-label="Drawing tools">
+      <button class="tool active" id="brushTool" title="Draw" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m4 20 4-1 12-12-3-3L5 16z M14 7l3 3"/></svg> Draw</button>
+      <button class="tool" id="eraseTool" title="Erase entire strokes" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4 13 9-9 7 7-9 9H8z M9 8l7 7 M11 20h9"/></svg> Erase</button>
+      <span class="separator"></span><div id="canvasColors" class="canvas-colors" aria-label="Brush color"></div>
+      <span class="separator"></span><label class="brush-width">Brush <input id="canvasWidth" type="range" min="1" max="20" value="3"><span id="canvasWidthLabel">3 px</span></label>
+    </div>
+    <div class="canvas-layout"><div class="canvas-board"><canvas id="drawingSurface" width="1200" height="660" aria-label="Shared drawing canvas"></canvas><footer><span id="canvasSave">Connecting…</span><span id="canvasEvents">0 strokes · 0 events</span></footer></div><aside class="canvas-side"><h2>Collaborators</h2><div id="canvasPeople"></div><p>Draw together or go offline and reconnect to merge independent strokes.</p><a href="#canvas-replay" id="canvasJump">Canvas history ↓</a></aside></div>
+    <details class="history-disclosure canvas-disclosure" id="canvasReplay"><summary>Canvas history <span>Event graph and replay</span></summary><div class="canvas-history"><div class="history-heading"><div><h1>Canvas history</h1><p>Replay the actual drawing operations.</p></div><button class="button" id="canvasHistoryRefresh">Refresh history</button></div><div id="canvasHistoryNotice" class="history-notice" role="status"></div><div id="canvasGraph" class="history-graph"></div><div class="history-controls canvas-replay-controls"><button id="canvasPrev" class="button">←</button><button id="canvasPlay" class="button">Play</button><button id="canvasNext" class="button">→</button><input id="canvasSlider" type="range" min="0" max="0" value="0" aria-label="Canvas replay step"><span id="canvasStep">0 / 0</span></div><div class="canvas-replay-grid"><div><h3>Prepare before</h3><canvas id="canvasPrepare" width="600" height="330"></canvas></div><div><h3>Prepare after</h3><canvas id="canvasAfter" width="600" height="330"></canvas></div><div><h3>Effect after</h3><canvas id="canvasEffect" width="600" height="330"></canvas></div></div><div id="canvasEventDetail" class="canvas-event-detail"></div><p class="history-caption">Replay reconstructs causal subsets using Lean's tagged output; drawing coordinates and rendering are application data.</p></div></details>
+  </main>
+</section>
+</body>
+</html>
