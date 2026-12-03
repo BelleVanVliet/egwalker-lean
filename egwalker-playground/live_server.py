@@ -50,12 +50,27 @@ def frontier(events):
     return sorted(ids)
 
 
-@dataclass(frozen=True)
 class Version:
-    events: tuple
-    text: str
-    parent: object = None   # events == versions[parent].events + added
-    added: tuple = ()
+    """A document version. Each event is stored once, in the `added` of the
+    version that introduced it; `events` (= versions[parent].events + added)
+    is rebuilt on demand, so versions do not each keep a copy of the history."""
+    __slots__ = ('text', 'parent', 'added', 'frontier', 'count', '_store')
+
+    def __init__(self, events, text, parent=None, added=(), store=None):
+        self.text, self.parent, self.added, self._store = text, parent, tuple(added), store
+        self.frontier = frontier(events)
+        self.count = len(events)
+        if parent is None:
+            self.added = tuple(events)
+
+    @property
+    def events(self):
+        chunks, v = [], self
+        while v.parent is not None:
+            chunks.append(v.added)
+            v = v._store[v.parent]
+        chunks.append(v.added)
+        return tuple(e for chunk in reversed(chunks) for e in chunk)
 
 
 EDIT_WAIT = float(os.environ.get('LIVE_EDIT_WAIT_SECONDS', '20'))
@@ -79,7 +94,8 @@ class Room:
         # state polls and presence stay responsive during merges.
         self.edit_lock = threading.Lock()
         self.epoch = secrets.token_hex(16)
-        self.versions = {0: Version((), '')}
+        self.versions = {}
+        self.versions[0] = Version((), '', store=self.versions)
         self.head = 0
         self.next_version = 1
         self.clients = {}
@@ -90,11 +106,11 @@ class Room:
             events = []
             for i, c in enumerate(initial):
                 events.append({'id': event_id((0, i)), 'parents': [event_id((0, i - 1))] if i else [], 'type': 'insert', 'position': i, 'value': c})
-            self.versions[0] = Version(tuple(events), '', None, tuple(events))
+            self.versions[0] = Version(tuple(events), '', None, tuple(events), self.versions)
             actual = self.replay(None, 0, tuple(events), tuple(events), 'initial')
             if actual != initial:
                 raise RuntimeError('Unexpected initial Lean replay')
-            self.versions[0] = Version(tuple(events), actual, None, tuple(events))
+            self.versions[0] = Version(tuple(events), actual, None, tuple(events), self.versions)
         elif self.session is not None:
             self.replay(None, 0, (), (), 'initial')
 
@@ -122,7 +138,7 @@ class Room:
         c = self.client(token)
         v = self.versions[self.head]
         active = replica_presence.participants(self.clients)
-        return {'epoch': self.epoch, 'version': self.head, 'text': v.text, 'event_count': len(v.events), 'replica': c['id'], 'participants': active, 'max_text': MAX_TEXT, 'max_events': MAX_EVENTS}
+        return {'epoch': self.epoch, 'version': self.head, 'text': v.text, 'event_count': v.count, 'replica': c['id'], 'participants': active, 'max_text': MAX_TEXT, 'max_events': MAX_EVENTS}
 
     def history(self):
         return {'epoch': self.epoch, 'version': self.head, 'events': schedule(self.versions[self.head].events)}
@@ -170,9 +186,8 @@ class Room:
             head_id = self.head
             head = self.versions[head_id]
         text = original.text
-        branch_events = list(original.events)
         additions = []
-        parents = [event_id(p) for p in frontier(branch_events)]
+        parents = [event_id(p) for p in original.frontier]
         seq = c['seq']
 
         def append(kind, pos, char=None):
@@ -184,7 +199,7 @@ class Room:
                 ev['value'] = char
             additions.append(ev)
             parents = [eid]
-            if len(head.events) + len(additions) > MAX_EVENTS:
+            if head.count + len(additions) > MAX_EVENTS:
                 raise ValueError(f'Demo history limit ({MAX_EVENTS} events) reached. Copy your draft before reloading.')
 
         for op in operations:
@@ -213,7 +228,7 @@ class Room:
         added = tuple(additions)
         branch_id = self.next_version
         merged_id = branch_id if base == head_id else branch_id + 1
-        branch = Version(tuple(branch_events) + added, text, base, added)
+        branch = Version(original.events + added, text, base, added, self.versions)
         with LOCK:
             self.versions[branch_id] = branch  # provisional: lineage for Lean
         try:
@@ -222,13 +237,13 @@ class Room:
             if base == head_id:
                 merged = branch
             else:
-                union = tuple(head.events) + added
+                union = head.events + added
                 with LOCK:
-                    self.versions[merged_id] = Version(union, '', head_id, added)
+                    self.versions[merged_id] = Version(union, '', head_id, added, self.versions)
                 result_text = self.replay(head_id, merged_id, added, union, 'union')
                 if not valid_text(result_text):
                     raise ValueError('Merged document exceeds the demo limit')
-                merged = Version(union, result_text, head_id, added)
+                merged = Version(union, result_text, head_id, added, self.versions)
         except BaseException:
             with LOCK:
                 self.versions.pop(branch_id, None)
@@ -308,7 +323,7 @@ class Handler(sandbox.Handler):
             version, step = data.get('version'), data.get('step')
             if data.get('epoch') != r.epoch or type(version) is not int or version not in r.versions:
                 raise ValueError('History snapshot expired; refresh the history.')
-            if type(step) is not int or not 0 <= step <= len(r.versions[version].events):
+            if type(step) is not int or not 0 <= step <= r.versions[version].count:
                 raise ValueError('Invalid replay step')
             cache_key = (r.epoch, version, step)
             if cache_key in HISTORY_CACHE:
