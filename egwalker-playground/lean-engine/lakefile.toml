@@ -20,3 +20,8 @@ root = "LiveSession"
 [[lean_lib]]
 name = "LiveSessionProof"
 roots = ["LiveSessionProof", "LiveSession"]
+
+# Hash-indexed session step and its exact-refinement proof (LiveFast*.lean).
+[[lean_lib]]
+name = "LiveFastProof"
+roots = ["LiveFastProof", "LiveFast"]

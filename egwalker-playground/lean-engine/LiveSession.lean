@@ -1,4 +1,5 @@
 import EgWalker.FastReplay
+import LiveFast
 import Lean.Data.Json
 import Std.Data.HashMap
 
@@ -37,6 +38,13 @@ The proofs reuse `closureTable_verEq`, `fast_step`, `lockstep` and
 `partial_replay` (which rests on `order_independence`). Not machine-checked:
 that the adapter's runtime checks (fresh IDs, parents applied earlier) imply
 `StructurallyValid` and `TopoOrder` for the version's event set.
+
+**Hash-indexed step.** The process stores `FastEntry`s and runs `extendFast`
+(`LiveFast.lean`), which computes the same target, retreat/advance lists and
+checks as `extendEntry` with hash sets instead of list scans.
+`LiveFastProof.lean` proves `extendFast_sim` (same errors; on success the
+identical `ReplayContext`) and `fastSession_tagged` (the fold of `extendFast`
+gives `replayEgWalkerTagged G`). `extendEntry` stays as the reference step.
 
 **Not verified.** JSON, the version cache, and this file's bookkeeping.
 -/
@@ -92,7 +100,7 @@ private def answer (rid : Json) (items : MergeItems) (n : Nat) (tagged : Bool) :
     ("text", Json.str (String.ofList (effectText items)))]
   Json.mkObj (if tagged then base ++ [("tagged", taggedJson (effectTaggedDocument items))] else base)
 
-def handle (store : IO.Ref (Std.HashMap Nat Entry)) (line : String) : IO Json := do
+def handle (store : IO.Ref (Std.HashMap Nat FastEntry)) (line : String) : IO Json := do
   match Json.parse line with
   | .error e => return Json.mkObj [("ok", false), ("error", s!"bad JSON: {e}")]
   | .ok req =>
@@ -115,9 +123,9 @@ def handle (store : IO.Ref (Std.HashMap Nat Entry)) (line : String) : IO Json :=
         | some st => return answer rid st.items evs.length tagged
     | "extend" =>
       let m ← store.get
-      let start : Except String Entry :=
+      let start : Except String FastEntry :=
         match (req.getObjValAs? Nat "from").toOption with
-        | none => .ok emptyEntry
+        | none => .ok emptyFastEntry
         | some k => match m.get? k with
           | some en => .ok en
           | none => .error s!"unknown version {k}"
@@ -125,14 +133,14 @@ def handle (store : IO.Ref (Std.HashMap Nat Entry)) (line : String) : IO Json :=
       | none, _, _ => return fail "missing \"to\""
       | _, .error e, _ | _, _, .error e => return fail e
       | some to, .ok en, .ok evs =>
-        match evs.foldlM extendEntry en with
+        match evs.foldlM extendFast en with
         | .error e => return fail e
         | .ok en' =>
           store.modify (·.insert to en')
           return answer rid en'.ctx.merge.items en'.ctx.applied.length tagged
     | other => return fail s!"unknown op {other}"
 
-partial def loop (store : IO.Ref (Std.HashMap Nat Entry)) (stdin stdout : IO.FS.Stream) : IO Unit := do
+partial def loop (store : IO.Ref (Std.HashMap Nat FastEntry)) (stdin stdout : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
   if line.isEmpty then return
   let trimmed := line.trimAscii.toString
@@ -142,5 +150,5 @@ partial def loop (store : IO.Ref (Std.HashMap Nat Entry)) (stdin stdout : IO.FS.
   loop store stdin stdout
 
 def main : IO Unit := do
-  let store ← IO.mkRef ({} : Std.HashMap Nat Entry)
+  let store ← IO.mkRef ({} : Std.HashMap Nat FastEntry)
   loop store (← IO.getStdin) (← IO.getStdout)
