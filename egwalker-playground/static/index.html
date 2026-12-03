@@ -129,6 +129,10 @@
         <code id="preview">""</code>
       </span>
 
+      <span id="engineinfo" class="counter">
+        Merged by verified Lean
+      </span>
+
     </div>
 
     <!-- Document-state replay -->
@@ -217,7 +221,8 @@
         These prepare/effect snapshots come directly from your executable Lean 4
         Eg-walker replay trace. The authors' TypeScript reference is used only
         for independent final-document comparison at generation time.
-        The interactive replica editor above remains an educational Python simulator.
+        The replica editor above computes every document live with the same
+        Lean implementation (<code>replayFastState</code>).
       </p>
       <div class="c2-help" id="c2Help" role="status"></div>
       <div class="c2-meta">
@@ -375,11 +380,13 @@
     </section>
 
     <footer>
-      This is an educational implementation of
-      Eg-walker's event-graph prepare/effect replay.
-      It uses simplified deterministic insertion ordering
-      and omits production optimizations.
-      It is not a verified implementation.
+      Every document on this page is computed by a formally verified Lean 4
+      implementation of Eg-walker (<code>replayFastState</code>, proved equal
+      to the replay that satisfies the strong list specification).
+      The web page, the translation of text edits into events, the server and
+      the synchronization between replicas are not formally verified.
+      The Lean merge is a list-based reference implementation, not a
+      production-optimized one.
     </footer>
 
   </main>

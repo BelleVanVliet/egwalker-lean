@@ -1,0 +1,14 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"type": "path",
+   "scope": "",
+   "name": "EgWalker",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../../EgWalker",
+   "copy": false,
+   "configFile": "lakefile.toml"}],
+ "name": "«playground-engine»",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

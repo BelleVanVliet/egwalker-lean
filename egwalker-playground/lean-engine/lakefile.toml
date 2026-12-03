@@ -1,0 +1,12 @@
+name = "playground-engine"
+version = "0.1.0"
+defaultTargets = ["playground-engine"]
+
+# The verified Eg-walker library, used unmodified via a local path.
+[[require]]
+name = "EgWalker"
+path = "../../EgWalker"
+
+[[lean_exe]]
+name = "playground-engine"
+root = "PlaygroundEngine"
