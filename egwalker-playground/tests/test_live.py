@@ -1,27 +1,34 @@
-"""Transport tests. Run actual Lean tests with LIVE_TEST_LEAN=1."""
+"""Live document tests, run against the compiled Lean engines.
+
+Build them first:
+  (cd ../EgWalker && lake build egwalker-validate)
+  (cd lean-engine && lake build live-session)
+LIVE_TEST_SESSION=0 tests the whole-history replay path without the
+incremental session. (These tests once used a Python merge simulator,
+egwalker.py, as a test double; it was removed in favour of the verified
+Lean merge, so the tests now always use Lean.)
+"""
 import os
 import unittest
+import live_engine
 from live_server import Room, frontier
 from live_engine import merge
 from live_history import schedule, step_data
+from live_session import DEFAULT_BINARY as SESSION_BINARY, LiveSession
 
-
-def test_engine(events):
-    # Test double for checking network/version mechanics on systems without Lean.
-    from egwalker import Event, replay
-    def eid(value): return (str(value['replica']), value['seq'])
-    log = {eid(e['id']): Event(eid(e['id']), tuple(eid(p) for p in e['parents']), e['type'], e['position'], e.get('value', '')) for e in events}
-    return replay(log, with_trace=False)['text']
+USE_SESSION = os.getenv('LIVE_TEST_SESSION', '1') == '1'
+if not live_engine.BINARY.is_file():
+    raise unittest.SkipTest(f'Lean engine not built ({live_engine.BINARY})')
+if USE_SESSION and not SESSION_BINARY.is_file():
+    raise unittest.SkipTest(f'Lean live session not built ({SESSION_BINARY})')
 
 
 class LiveTests(unittest.TestCase):
     def setUp(self):
-        lean = os.getenv('LIVE_TEST_LEAN') == '1'
-        session = None
-        if lean and os.getenv('LIVE_TEST_SESSION', '1') == '1':
-            from live_session import LiveSession
-            session = LiveSession()
-        self.room = Room(engine=merge if lean else test_engine, initial='CAT', session=session)
+        session = LiveSession() if USE_SESSION else None
+        if session is not None:
+            self.addCleanup(session.close)
+        self.room = Room(engine=merge, initial='CAT', session=session)
         self.a, self.b = 'a'*32, 'b'*32
         self.room.state(self.a); self.room.state(self.b)
 

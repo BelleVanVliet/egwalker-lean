@@ -9,7 +9,8 @@ Build the actual Lean command-line executable from the sibling project:
 cd ../EgWalker
 lake build egwalker-validate
 cd ../egwalker-playground
-LIVE_TEST_LEAN=1 python3 -m unittest discover -s tests -p test_live.py -v
+(cd lean-engine && lake build live-session)
+python3 -m unittest discover -s tests -p test_live.py -v
 python3 live_server.py
 ```
 
@@ -33,9 +34,12 @@ cursor positions are not implemented. `HOST` and `PORT` can be configured
 when deployment is ready. `EGWALKER_DIR` or `EGWALKER_BINARY` overrides the
 engine path. `LIVE_INITIAL_TEXT=CAT` seeds the document for testing.
 
-Default test mode exercises transport/version mechanics against an explicit
-Python test double, not Lean; `LIVE_TEST_LEAN=1` requires the actual compiled
-engine. The production live server never uses that test double.
+The tests run against the actual compiled Lean engines and are skipped if
+those are not built. (They once defaulted to a Python merge simulator,
+`egwalker.py`, as a test double; it was removed when the playground moved to
+the verified Lean merge, so `LIVE_TEST_LEAN` and `CANVAS_TEST_LEAN` are no
+longer needed.) `LIVE_TEST_SESSION=0` tests the whole-history replay path
+without the incremental session.
 
 ## Live history tab (v2)
 
@@ -63,7 +67,7 @@ Build both executables before starting the site. From the playground directory:
 ```sh
 (cd ../EgWalker && lake build egwalker-validate)
 (cd canvas-engine && lake build)
-LIVE_TEST_LEAN=1 CANVAS_TEST_LEAN=1 python3 -m unittest discover -s tests -p 'test_*live.py' -v
+python3 -m unittest discover -s tests -p 'test_*live.py' -v
 python3 live_server.py
 ```
 
@@ -91,7 +95,7 @@ original whole-history Lean replay (`egwalker-validate fast`).
 
 ```
 (cd lean-engine && lake build live-session LiveSessionProof)
-LIVE_TEST_LEAN=1 CANVAS_TEST_LEAN=1 python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
 python3 bench/live_session_bench.py
 ```
 
