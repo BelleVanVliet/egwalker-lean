@@ -10,3 +10,8 @@ path = "../../EgWalker"
 [[lean_exe]]
 name = "playground-engine"
 root = "PlaygroundEngine"
+
+# Incremental live-document session (see LiveSession.lean).
+[[lean_exe]]
+name = "live-session"
+root = "LiveSession"

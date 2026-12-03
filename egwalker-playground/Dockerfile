@@ -26,7 +26,9 @@ COPY egwalker-playground/lean-engine/ egwalker-playground/lean-engine/
 # Builds only the executable modules the engine imports (not the proofs).
 RUN cd egwalker-playground/lean-engine \
  && lake build playground-engine \
- && ./.lake/build/bin/playground-engine < /dev/null
+ && ./.lake/build/bin/playground-engine < /dev/null \
+ && lake build live-session \
+ && ./.lake/build/bin/live-session < /dev/null
 
 # Build the live document and canvas engines.
 RUN cd /src/EgWalker && lake build egwalker-validate
@@ -40,6 +42,8 @@ FROM python:3.12-slim-bookworm
 WORKDIR /app
 COPY --from=lean-build /src/egwalker-playground/lean-engine/.lake/build/bin/playground-engine \
      /app/lean-engine/.lake/build/bin/playground-engine
+COPY --from=lean-build /src/egwalker-playground/lean-engine/.lake/build/bin/live-session \
+     /app/lean-engine/.lake/build/bin/live-session
 COPY --from=lean-build /src/EgWalker/.lake/build/bin/egwalker-validate /app/bin/egwalker-validate
 COPY --from=lean-build /src/egwalker-playground/canvas-engine/.lake/build/bin/canvas-merge /app/canvas-engine/.lake/build/bin/canvas-merge
 COPY egwalker-playground/*.py /app/

@@ -17,6 +17,7 @@ import server as sandbox
 import canvas_live
 import diagnostics
 from live_engine import merge
+import live_session
 from live_history import schedule, step_data
 from collections import OrderedDict
 
@@ -53,11 +54,30 @@ def frontier(events):
 class Version:
     events: tuple
     text: str
+    parent: object = None   # events == versions[parent].events + added
+    added: tuple = ()
+
+
+EDIT_WAIT = float(os.environ.get('LIVE_EDIT_WAIT_SECONDS', '20'))
+
+
+def default_session():
+    # The incremental Lean session when it is built; otherwise whole-history
+    # replay with the original executable (both are Lean; no Python merge).
+    try:
+        return live_session.LiveSession()
+    except live_session.SessionError:
+        return None
 
 
 class Room:
-    def __init__(self, engine=merge, initial=''):
+    def __init__(self, engine=merge, initial='', session=None):
         self.engine = engine
+        self.session = session
+        # Edits are serialized by edit_lock, so the head cannot change while a
+        # Lean merge runs; LOCK is only held for short reads and the commit, so
+        # state polls and presence stay responsive during merges.
+        self.edit_lock = threading.Lock()
         self.epoch = secrets.token_hex(16)
         self.versions = {0: Version((), '')}
         self.head = 0
@@ -70,10 +90,25 @@ class Room:
             events = []
             for i, c in enumerate(initial):
                 events.append({'id': event_id((0, i)), 'parents': [event_id((0, i - 1))] if i else [], 'type': 'insert', 'position': i, 'value': c})
-            actual = engine(events)
+            self.versions[0] = Version(tuple(events), '', None, tuple(events))
+            actual = self.replay(None, 0, tuple(events), tuple(events), 'initial')
             if actual != initial:
                 raise RuntimeError('Unexpected initial Lean replay')
-            self.versions[0] = Version(tuple(events), actual)
+            self.versions[0] = Version(tuple(events), actual, None, tuple(events))
+        elif self.session is not None:
+            self.replay(None, 0, (), (), 'initial')
+
+    def lineage(self, v):
+        version = self.versions[v]
+        return version.parent, version.added
+
+    def replay(self, parent, new_id, added, events, phase):
+        """Lean document of `events` (= parent's events + `added`)."""
+        if self.session is None:
+            return diagnostics.replay(self.engine, events, phase)
+        return diagnostics.replay(
+            lambda _: self.session.extend(parent, new_id, added, self.lineage, keep=(self.head,))['text'],
+            events, phase)
 
     def client(self, token):
         if not isinstance(token, str) or not TOKEN.fullmatch(token):
@@ -106,21 +141,34 @@ class Room:
 
     @diagnostics.track_edit('text')
     def edit(self, token, base, operations, request):
-        c = self.client(token)
-        if not isinstance(request, str) or not TOKEN.fullmatch(request):
-            raise ValueError('Invalid request identity')
-        if type(base) is not int or base not in self.versions:
-            raise ValueError('Unknown document version; keep a copy of your draft and reload.')
-        if not isinstance(operations, list) or not 1 <= len(operations) <= MAX_EVENTS:
-            raise ValueError('Invalid edit batch')
-        retry_key = (token, request)
-        signature = json.dumps([base, operations], sort_keys=True)
-        if retry_key in self.retries:
-            old_signature, result = self.retries[retry_key]
-            if old_signature != signature:
-                raise ValueError('Request identity was reused for another edit')
-            return result
-        original = self.versions[base]
+        if not self.edit_lock.acquire(timeout=EDIT_WAIT):
+            raise RuntimeError('The server is busy merging other edits; your draft is kept and will be retried.')
+        try:
+            return self._edit(token, base, operations, request)
+        finally:
+            self.edit_lock.release()
+
+    def _edit(self, token, base, operations, request):
+        with LOCK:
+            c = self.client(token)
+            if not isinstance(request, str) or not TOKEN.fullmatch(request):
+                raise ValueError('Invalid request identity')
+            if type(base) is not int or base not in self.versions:
+                raise ValueError('Unknown document version; keep a copy of your draft and reload.')
+            if not isinstance(operations, list) or not 1 <= len(operations) <= MAX_EVENTS:
+                raise ValueError('Invalid edit batch')
+            retry_key = (token, request)
+            signature = json.dumps([base, operations], sort_keys=True)
+            if retry_key in self.retries:
+                old_signature, branch_id, branch_text = self.retries[retry_key]
+                if old_signature != signature:
+                    raise ValueError('Request identity was reused for another edit')
+                # Idempotent: nothing is applied twice. The response reports the
+                # current head, not the head at the time of the first attempt.
+                return {**self.state(token), 'branch_version': branch_id, 'branch_text': branch_text, 'retried': True}
+            original = self.versions[base]
+            head_id = self.head
+            head = self.versions[head_id]
         text = original.text
         branch_events = list(original.events)
         additions = []
@@ -136,7 +184,7 @@ class Room:
                 ev['value'] = char
             additions.append(ev)
             parents = [eid]
-            if len(self.versions[self.head].events) + len(additions) > MAX_EVENTS:
+            if len(head.events) + len(additions) > MAX_EVENTS:
                 raise ValueError(f'Demo history limit ({MAX_EVENTS} events) reached. Copy your draft before reloading.')
 
         for op in operations:
@@ -154,35 +202,51 @@ class Room:
                 append('insert', start + i, char)
             text = target
 
-        # Every accepted branch and union is replayed by Lean. Nothing is
+        # Every accepted branch and union is replayed by Lean (incrementally
+        # from the cached state of `base` and of the head). Nothing is
         # committed until both succeed. Never compute a merge in Python.
-        branch = Version(tuple(branch_events + additions), text)
-        head = self.versions[self.head]
-        if additions:
-            if diagnostics.replay(self.engine, branch.events, 'branch') != text:
+        if not additions:
+            with LOCK:
+                result = {**self.state(token), 'branch_version': base, 'branch_text': text}
+                self.retries[retry_key] = (signature, base, text)
+            return result
+        added = tuple(additions)
+        branch_id = self.next_version
+        merged_id = branch_id if base == head_id else branch_id + 1
+        branch = Version(tuple(branch_events) + added, text, base, added)
+        with LOCK:
+            self.versions[branch_id] = branch  # provisional: lineage for Lean
+        try:
+            if self.replay(base, branch_id, added, branch.events, 'branch') != text:
                 raise RuntimeError('Lean local replay disagreed with the edit; nothing committed.')
-            if base == self.head:
+            if base == head_id:
                 merged = branch
             else:
-                union = tuple(head.events) + tuple(additions)
-                result = diagnostics.replay(self.engine, union, 'union')
-                if not valid_text(result):
+                union = tuple(head.events) + added
+                with LOCK:
+                    self.versions[merged_id] = Version(union, '', head_id, added)
+                result_text = self.replay(head_id, merged_id, added, union, 'union')
+                if not valid_text(result_text):
                     raise ValueError('Merged document exceeds the demo limit')
-                merged = Version(union, result)
-            if base == self.head:
-                self.head = self.store(merged)
-                branch_id = self.head
-            else:
-                branch_id = self.store(branch)
-                self.head = self.store(merged)
+                merged = Version(union, result_text, head_id, added)
+        except BaseException:
+            with LOCK:
+                self.versions.pop(branch_id, None)
+                if merged_id != branch_id:
+                    self.versions.pop(merged_id, None)
+            if self.session is not None:
+                self.session.forget((branch_id, merged_id))
+            raise
+        with LOCK:
+            self.versions[merged_id] = merged
+            self.next_version = merged_id + 1
+            self.head = merged_id
             c['seq'] = seq
-        else:
-            branch_id = base
-        result = {**self.state(token), 'branch_version': branch_id, 'branch_text': text}
-        self.retries[retry_key] = (signature, result)
-        # All successful nonempty edits are bounded by MAX_EVENTS; cap no-ops too.
-        if len(self.retries) > 2500:
-            self.retries.pop(next(iter(self.retries)))
+            result = {**self.state(token), 'branch_version': branch_id, 'branch_text': text}
+            self.retries[retry_key] = (signature, branch_id, text)
+            # All successful nonempty edits are bounded by MAX_EVENTS; cap no-ops too.
+            if len(self.retries) > 2500:
+                self.retries.pop(next(iter(self.retries)))
         return result
 
 
@@ -192,7 +256,8 @@ ROOM = None
 def room():
     global ROOM
     if ROOM is None:
-        ROOM = Room(initial=os.environ.get('LIVE_INITIAL_TEXT', 'Welcome to Eg-walker!\n\nThis is a shared document. Try editing it together.'))
+        ROOM = Room(initial=os.environ.get('LIVE_INITIAL_TEXT', 'Welcome to Eg-walker!\n\nThis is a shared document. Try editing it together.'),
+                    session=default_session())
     return ROOM
 
 
@@ -289,11 +354,14 @@ class Handler(sandbox.Handler):
                 elif self.path == '/live-api/edit':
                     if data.get('epoch') != room().epoch:
                         raise ValueError('The server restarted. Your draft is still local; copy it before reloading.')
-                    response = room().edit(token, data.get('base'), data.get('operations'), data.get('request'))
+                    response = None
                 elif self.path == '/live-api/offline':
                     response = room().offline(token)
                 else:
                     return self.respond(404, {'error': 'Unknown endpoint'})
+            if self.path == '/live-api/edit':
+                # Room.edit takes LOCK only briefly; the Lean merge runs outside it.
+                response = room().edit(token, data.get('base'), data.get('operations'), data.get('request'))
             return self.respond(200, response)
         except (ValueError, TypeError, KeyError) as exc:
             return self.respond(400, {'error': str(exc)})

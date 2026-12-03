@@ -16,7 +16,12 @@ def test_engine(events):
 
 class LiveTests(unittest.TestCase):
     def setUp(self):
-        self.room = Room(engine=merge if os.getenv('LIVE_TEST_LEAN') == '1' else test_engine, initial='CAT')
+        lean = os.getenv('LIVE_TEST_LEAN') == '1'
+        session = None
+        if lean and os.getenv('LIVE_TEST_SESSION', '1') == '1':
+            from live_session import LiveSession
+            session = LiveSession()
+        self.room = Room(engine=merge if lean else test_engine, initial='CAT', session=session)
         self.a, self.b = 'a'*32, 'b'*32
         self.room.state(self.a); self.room.state(self.b)
 
@@ -31,7 +36,8 @@ class LiveTests(unittest.TestCase):
     def test_retry_and_followup(self):
         ops = [{'start':0,'delete':0,'insert':'S'}]
         a = self.room.edit(self.a, 0, ops, '1'*32)
-        self.assertEqual(self.room.edit(self.a, 0, ops, '1'*32), a)
+        again = self.room.edit(self.a, 0, ops, '1'*32)
+        self.assertEqual({k: v for k, v in again.items() if k != 'retried'}, a)
         b = self.room.edit(self.b, 0, [{'start':1,'delete':1,'insert':''}], '2'*32)
         c = self.room.edit(self.b, b['branch_version'], [{'start':2,'delete':0,'insert':'!'}], '3'*32)
         self.assertEqual(c['text'], 'SCT!')
