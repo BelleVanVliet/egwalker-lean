@@ -2,7 +2,6 @@
 Networking, UI and event translation are not formally verified.
 """
 from dataclasses import dataclass
-from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer
 import json
 import os
@@ -26,7 +25,6 @@ MAX_CLIENTS = 60
 MAX_BODY = 48000
 TOKEN = re.compile(r'[a-f0-9]{32}\Z')
 LOCK = threading.RLock()
-SANDBOXES = {}
 HISTORY_SLOTS = threading.BoundedSemaphore(1)
 HISTORY_CACHE = OrderedDict()
 
@@ -201,12 +199,6 @@ class Handler(sandbox.Handler):
     def setup(self):
         super().setup()
         self.connection.settimeout(20)
-        self.sandbox_cookie = None
-
-    def end_headers(self):
-        if self.sandbox_cookie:
-            self.send_header('Set-Cookie', f'eg_sandbox={self.sandbox_cookie}; Path=/; SameSite=Lax; HttpOnly')
-        super().end_headers()
 
     def serve_file(self, name):
         data = (ROOT / name).read_bytes()
@@ -218,32 +210,6 @@ class Handler(sandbox.Handler):
         self.end_headers()
         self.wfile.write(data)
 
-    def sandbox_world(self):
-        cookie = SimpleCookie()
-        try:
-            cookie.load(self.headers.get('Cookie', ''))
-            token = cookie['eg_sandbox'].value if 'eg_sandbox' in cookie else ''
-        except Exception:
-            token = ''
-        if token not in SANDBOXES:
-            if len(SANDBOXES) >= 60:
-                SANDBOXES.pop(next(iter(SANDBOXES)))
-            token = secrets.token_hex(16)
-            SANDBOXES[token] = sandbox.Playground()
-            self.sandbox_cookie = token
-        return SANDBOXES[token]
-
-    def with_sandbox(self, method):
-        # The old handler uses a global world. Hold its RLock for the whole
-        # dispatch so another browser cannot accidentally access that world.
-        with sandbox.LOCK:
-            previous = sandbox.world
-            sandbox.world = self.sandbox_world()
-            try:
-                return method()
-            finally:
-                sandbox.world = previous
-
     def do_GET(self):
         self.path = urlsplit(self.path).path
         if self.path in ('/', '/live', '/live.html'):
@@ -254,9 +220,9 @@ class Handler(sandbox.Handler):
             return self.respond(200, {'ok': True})
         if self.path == '/sandbox':
             self.path = '/index.html'
-            return self.with_sandbox(super().do_GET)
+            return super().do_GET()
         if self.path in ('/index.html', '/api/state'):
-            return self.with_sandbox(super().do_GET)
+            return super().do_GET()
         return super().do_GET()
 
     def history_step(self, data):
@@ -290,7 +256,7 @@ class Handler(sandbox.Handler):
         if self.path.startswith('/canvas-api/'):
             return canvas_live.dispatch(self)
         if not self.path.startswith('/live-api/'):
-            return self.with_sandbox(super().do_POST)
+            return super().do_POST()
         try:
             if self.headers.get_content_type() != 'application/json':
                 raise ValueError('Expected application/json')

@@ -28,13 +28,23 @@ RUN cd egwalker-playground/lean-engine \
  && lake build playground-engine \
  && ./.lake/build/bin/playground-engine < /dev/null
 
+# Build the live document and canvas engines.
+RUN cd /src/EgWalker && lake build egwalker-validate
+
+COPY egwalker-playground/canvas-engine/ /src/egwalker-playground/canvas-engine/
+RUN cd /src/egwalker-playground/canvas-engine && lake build canvas-merge
+
 # --- Stage 2: runtime ------------------------------------------------------
 FROM python:3.12-slim-bookworm
 
 WORKDIR /app
 COPY --from=lean-build /src/egwalker-playground/lean-engine/.lake/build/bin/playground-engine \
      /app/lean-engine/.lake/build/bin/playground-engine
-COPY egwalker-playground/server.py egwalker-playground/lean_engine.py /app/
+COPY --from=lean-build /src/EgWalker/.lake/build/bin/egwalker-validate /app/bin/egwalker-validate
+COPY --from=lean-build /src/egwalker-playground/canvas-engine/.lake/build/bin/canvas-merge /app/canvas-engine/.lake/build/bin/canvas-merge
+COPY egwalker-playground/*.py /app/
+
+ENV EGWALKER_BINARY=/app/bin/egwalker-validate
 COPY egwalker-playground/static/ /app/static/
 
 ENV HOST=0.0.0.0 \
@@ -47,4 +57,4 @@ ENV HOST=0.0.0.0 \
 
 USER nobody
 EXPOSE 10000
-CMD ["python3", "server.py"]
+CMD ["python3", "live_server.py"]
