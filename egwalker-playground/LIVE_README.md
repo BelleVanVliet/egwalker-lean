@@ -64,8 +64,10 @@ eviction, networking and Python server are not formally verified.
 
 ## Testing
 
+Tests use the compiled Lean engines by default. Set `LIVE_TEST_SESSION=0` to test whole-history replay.
+
 ```sh
-LIVE_TEST_LEAN=1 CANVAS_TEST_LEAN=1 python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
 ```
 
 ## Performance benchmarks

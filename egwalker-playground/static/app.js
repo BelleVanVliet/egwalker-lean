@@ -23,7 +23,7 @@ const escapeHtml = value =>
   }[char]));
 
 async function api(path, data = {}) {
-  const response = await fetch("/api/" + path, {
+  const response = await fetch("api/" + path, {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify(data)
@@ -56,7 +56,7 @@ function enqueue(task) {
 }
 
 async function refresh() {
-  const response = await fetch("/api/state");
+  const response = await fetch("api/state");
 
   if (!response.ok) {
     throw new Error("Unable to load document state");

@@ -9,7 +9,7 @@ verified. The playground is not needed to build or check the proofs.
 | Part | What computes it | Verified? |
 | --- | --- | --- |
 | **Replicas / merge editor** (top of the page): add replicas, take them offline, edit, reconnect; each replica's text, the merged preview, the document replay, retreat/advance per step and the character records | The compiled Lean engine `lean-engine/` running **`replayFastState`**, live, on every request | The merge is. `replayFastState = replayEgWalkerState` on structurally valid graphs (`fast_replay_eq`), and that replay satisfies the strong list specification (`egWalker_satisfies_strong_list_spec`, `merged_document_correct`). The adapter, server and page are not. |
-| **Published Trace Replay Explorer** (lower panel): step through a prefix of the C2 editing trace | Frames precomputed offline by the Lean executable `replayEgWalkerTrace`, stored in `static/c2_replay.json` | The replay is Lean; the export glue and visualization are not verified. |
+| **Published Trace Replay Explorer** (lower panel): step through a prefix of the C2 or S1 editing trace | Frames precomputed offline by the Lean executable `replayEgWalkerTrace`, stored in `static/c2_replay.json` and `static/s1_replay.json` (served as static files; nothing is replayed per request) | The replay is Lean; the export glue and visualization are not verified. |
 
 For the shared live document and canvas, see [LIVE_README.md](LIVE_README.md).
 
@@ -180,13 +180,19 @@ visitors' requests, up to `LEAN_TIMEOUT_SECONDS`.
 
 ## Regenerating the trace explorer frames
 
-The C2 frames in `static/c2_replay.json` were produced offline by
+The C2 frames in `static/c2_replay.json` (200 events) and the S1 frames in
+`static/s1_replay.json` (2000 events) were produced offline by
 `setup_replays.sh`:
 
 - `scripts/prepare_trace.py` converts the trace to single-character events.
 - `scripts/reference_runner.mjs` runs the authors' TypeScript reference.
-- `scripts/export_trace.py` runs `replayEgWalkerTrace` with
-  `lake env lean --run` inside `../EgWalker`.
+- `scripts/export_trace.py` generates a Lean program that calls
+  `replayEgWalkerTrace` on the trace and compiles it to a native executable
+  in a throwaway Lake project under `generated/` that requires `../EgWalker`
+  by path, unmodified (as `lean-engine/` does). `--mode interpreted` runs the
+  same program with `lake env lean --run` instead; it gives byte-identical
+  output (checked on a 250-event S1 prefix) but is far slower: 250 S1 events
+  took 18 minutes interpreted and 16 seconds compiled.
 
 Frames are saved only if Lean's final document equals the reference's, byte
 for byte. Regenerating needs `node`/`npm` and network access once:
@@ -194,15 +200,20 @@ for byte. Regenerating needs `node`/`npm` and network access once:
 ```sh
 (cd ../EgWalker && lake build)
 MAX_EVENTS=200 sh setup_replays.sh C2
+MAX_EVENTS=2000 sh setup_replays.sh S1   # about half an hour (quadratic list-based replay)
 ```
 
 Set `EGWALKER_DIR=/path/to/EgWalker` if the Lean project is elsewhere.
 
-The other datasets (`S1`, `A1`, `A2`) are not bundled. `setup_replays.sh`
-downloads them from the paper's artifact
-(<https://github.com/josephg/egwalker-paper>) into `data/` when asked. A1 and
-A2 have no upstream license, so they are not redistributed here. Generated
-files are ignored by git.
+Both replay files are committed and copied into the Docker image with
+`static/`. The page loads them with relative URLs, so they resolve correctly
+both at the service root and behind a path prefix (for example `/eg-walker/`).
+
+A1 and A2 have no upstream license, so they are not redistributed: the page
+does not list them, the server does not serve `a1_replay.json` or
+`a2_replay.json`, and `.gitignore` excludes them. `setup_replays.sh A1|A2`
+still generates them for local use. Everything under `generated/`, `data/`
+and `third_party/` is ignored by git.
 
 ## Limitations
 
@@ -221,7 +232,9 @@ files are ignored by git.
 
 `static/c2_replay.json` is a modified (truncated, normalized, replayed)
 version of the *clownschool* editing trace by Joseph Gentle
-(<https://github.com/josephg/editing-traces>), licensed
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), taken from the
-Eg-walker paper's artifact (`datasets/C2.json`). See
-`../EgWalker/THIRD_PARTY_NOTICES.md`.
+(<https://github.com/josephg/editing-traces>), and `static/s1_replay.json` of
+the *automerge-paper* trace by Martin Kleppmann and Alastair R. Beresford
+(<https://github.com/automerge/automerge-perf>). Both are licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and were taken from
+the Eg-walker paper's artifact (`datasets/`). See `DATASET_ATTRIBUTION.md`
+and `../EgWalker/THIRD_PARTY_NOTICES.md`.

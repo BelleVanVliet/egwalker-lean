@@ -1,16 +1,15 @@
-"""Run CANVAS_TEST_LEAN=1 for actual Lean adapter tests."""
-import os
+"""Live canvas tests, run against the compiled Lean canvas engine.
+
+Build it first:  (cd canvas-engine && lake build)
+(These tests once used a Python merge simulator, egwalker.py, as a test
+double; it was removed in favour of Lean, so the tests now always use Lean.)
+"""
 import unittest
+import canvas_live
 from canvas_live import CanvasRoom, engine
 
-
-def test_engine(events):
-    # Explicit test double; never used by the running canvas server.
-    from egwalker import Event, replay
-    def ident(d): return (str(d['replica']), d['seq'])
-    log = {ident(e['id']): Event(ident(e['id']), tuple(ident(p) for p in e['parents']), e['type'], e['position'], e.get('value', '')) for e in events}
-    recs = replay(log, with_trace=False)['records']
-    return [tuple(map(int, r['id'].split(':'))) for r in recs if r['visible']]
+if not canvas_live.BINARY.is_file():
+    raise unittest.SkipTest(f'Lean canvas engine not built ({canvas_live.BINARY})')
 
 
 def add(n):
@@ -27,7 +26,7 @@ def ids(s):
 
 class CanvasTests(unittest.TestCase):
     def setUp(self):
-        self.r = CanvasRoom(engine if os.getenv('CANVAS_TEST_LEAN')=='1' else test_engine)
+        self.r = CanvasRoom(engine)
         self.a,self.b='a'*32,'b'*32
         self.r.state(self.a);self.r.state(self.b)
 
