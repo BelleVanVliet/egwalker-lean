@@ -1,0 +1,8 @@
+# Regenerated locally by setup_replays.sh (not distributed)
+generated/
+data/
+third_party/
+static/s1_replay.json
+static/a1_replay.json
+static/a2_replay.json
+*.json.tmp

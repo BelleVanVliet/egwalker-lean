@@ -1,0 +1,390 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Eg-walker Playground</title>
+
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+  <main>
+
+    <!-- Header -->
+    <header class="top">
+      <div>
+        <span class="eyebrow">
+          EVENT GRAPH LAB / LOCAL DEMO
+        </span>
+
+        <h1>Eg-walker <em>Playground</em></h1>
+
+        <p>
+          Explore how independent replicas edit,
+          synchronize, and converge through an event graph.
+        </p>
+      </div>
+
+      <div class="topactions">
+        <span id="status" class="status">
+          ● Loading...
+        </span>
+
+        <button id="reset" class="ghost">
+          ↺ Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Instructions -->
+    <section class="hint">
+      <strong>Try this:</strong>
+      Keep Alice online, take Bob offline,
+      and edit both documents independently.
+      Reconnect Bob to synchronize their changes.
+      Then replay the merged document to see
+      how its state evolves.
+    </section>
+
+    <!-- Initial document -->
+    <section class="initial-document">
+      <div>
+        <span class="eyebrow">
+          SHARED STARTING STATE
+        </span>
+
+        <h2>Initial document</h2>
+
+        <p class="desc">
+          All replicas begin with the same document
+          and shared event history.
+          Change this value and click Reset to start over.
+        </p>
+      </div>
+
+      <div class="initial-controls">
+        <input
+          id="initialText"
+          type="text"
+          maxlength="400"
+          placeholder="" 
+          value=""
+          aria-label="Initial document text">
+      </div>
+    </section>
+
+    <!-- Replica controls -->
+    <section class="replica-section">
+
+      <div class="replica-toolbar">
+        <div>
+          <span class="eyebrow">
+            COLLABORATIVE EDITING
+          </span>
+
+          <h2>Replicas</h2>
+
+          <p class="desc">
+            Online replicas synchronize automatically.
+            Offline replicas edit independently until
+            they reconnect.
+          </p>
+        </div>
+
+        <button id="addReplica" class="ghost">
+          + Add Replica
+        </button>
+      </div>
+
+      <!-- Generated dynamically by app.js -->
+      <div id="editors" class="editors">
+        <span class="empty">
+          Loading replicas...
+        </span>
+      </div>
+
+    </section>
+
+    <!-- Merge controls -->
+    <div class="mergebar">
+
+      <span>
+        <span class="livepulse"></span>
+        <span id="mergeinfo">
+          Loading histories...
+        </span>
+      </span>
+
+      <button id="merge">
+        ⇄ Merge all replicas
+      </button>
+
+      <span class="mergepreview">
+        Merged preview:
+        <code id="preview">""</code>
+      </span>
+
+    </div>
+
+    <!-- Document-state replay -->
+    <section class="panel replay-panel">
+
+      <div class="panelhead">
+        <div>
+          <span class="eyebrow">
+            01 / DOCUMENT STATE
+          </span>
+
+          <h2>Document replay</h2>
+        </div>
+
+        <span class="counter">
+          Effect version
+        </span>
+      </div>
+
+      <p class="desc">
+        Watch the merged document change as each
+        event is processed. This displays the
+        effect version, not the temporary prepare version
+        used to interpret an event.
+      </p>
+
+      <div class="replay-document-container">
+        <pre id="replayDocument"
+             class="replay-document"></pre>
+      </div>
+
+      <div class="replay-controls">
+
+        <button id="replayPlay">
+          Play replay
+        </button>
+
+        <input
+          id="replaySlider"
+          type="range"
+          min="0"
+          max="0"
+          value="0"
+          aria-label="Replay timeline">
+
+        <span id="replayLabel">
+          Event 0 of 0
+        </span>
+
+      </div>
+
+      <div class="stepcontrols">
+        <button id="prev" class="ghost" disabled>
+          ← Previous
+        </button>
+
+        <span id="stepNumber">
+          Step 0 of 0
+        </span>
+
+        <button id="next" class="ghost" disabled>
+          Next →
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Lean 4 published-trace replay explorer -->
+    <section class="panel c2-panel" id="clownSchool">
+      <div class="panelhead">
+        <div>
+          <span class="eyebrow">LEAN 4 REPLAY / PUBLISHED DATASETS</span>
+          <h2>Published Trace Replay Explorer</h2>
+          <label for="c2Dataset">Dataset
+            <select id="c2Dataset" aria-label="Published editing trace">
+              <option value="C2">C2 — Clown School</option>
+              <option value="S1">S1 — Sequential editing</option>
+              <option value="A1">A1 — Asynchronous editing</option>
+              <option value="A2">A2 — Asynchronous editing</option>
+            </select>
+          </label>
+        </div>
+        <span id="c2Status" class="counter">Loading dataset…</span>
+      </div>
+      <p class="desc">
+        These prepare/effect snapshots come directly from your executable Lean 4
+        Eg-walker replay trace. The authors' TypeScript reference is used only
+        for independent final-document comparison at generation time.
+        The interactive replica editor above remains an educational Python simulator.
+      </p>
+      <div class="c2-help" id="c2Help" role="status"></div>
+      <div class="c2-meta">
+        <span id="c2Transactions">— transactions</span>
+        <span id="c2Count">— events</span>
+        <span id="c2Length">— characters</span>
+      </div>
+      <div class="c2-legend" id="c2Legend"></div>
+      <div class="c2-graph-wrap" id="c2GraphWrap">
+        <svg id="c2Graph" aria-label="Published trace causal event graph" role="img"></svg>
+      </div>
+      <p class="c2-note">Horizontal order = replay order. Vertical lanes = replicas.
+        Connecting lines are actual causal parent edges. Click a node to inspect its event.</p>
+      <div class="c2-controls">
+        <button type="button" id="c2Back" class="ghost">←</button>
+        <button type="button" id="c2Play">Play</button>
+        <button type="button" id="c2Next" class="ghost">→</button>
+        <input type="range" id="c2Slider" min="0" max="0" value="0" aria-label="Published trace replay position">
+        <span id="c2Step">0 / 0</span>
+        <label class="c2-speed-label">Speed
+          <select id="c2Speed" aria-label="Replay speed">
+            <option value="1000">1×</option>
+            <option value="400" selected>2.5×</option>
+            <option value="120">8×</option>
+          </select>
+        </label>
+      </div>
+      <div class="c2-two-views">
+        <div>
+          <div class="c2-view-label">AUTHOR'S PREPARE DOCUMENT <small>causal past of selected event</small></div>
+          <pre id="c2Prepare" class="c2-document"></pre>
+        </div>
+        <div>
+          <div class="c2-view-label">MERGED EFFECT DOCUMENT <small>after selected event</small></div>
+          <pre id="c2Effect" class="c2-document"></pre>
+        </div>
+      </div>
+      <div id="c2Inspector" class="c2-inspector">
+        Select a step to inspect its operation and causal parents.
+      </div>
+    </section>
+
+    <!-- Event graph and inspector -->
+    <section class="lower">
+
+      <article class="panel">
+
+        <div class="panelhead">
+          <div>
+            <span class="eyebrow">
+              02 / CAUSALITY
+            </span>
+
+            <h2>Event graph</h2>
+          </div>
+
+          <span id="eventTotal" class="counter">
+            0 events
+          </span>
+        </div>
+
+        <p class="desc">
+          Arrows connect causal parents to child events.
+          Each replica has its own color.
+        </p>
+
+        <div id="graph" class="graph">
+          <span class="empty">
+            Events will appear as you type.
+          </span>
+        </div>
+
+      </article>
+
+      <article class="panel">
+
+        <div class="panelhead">
+          <div>
+            <span class="eyebrow">
+              03 / ALGORITHM
+            </span>
+
+            <h2>Replay inspector</h2>
+          </div>
+
+          <span id="traceTotal" class="counter">
+            0 steps
+          </span>
+        </div>
+
+        <p class="desc">
+          Examine the operation, causal parents,
+          retreat, advance, and resulting effect text
+          for the currently selected replay event.
+        </p>
+
+        <div id="inspector" class="inspector">
+          <span class="empty">
+            Select an event to inspect.
+          </span>
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- Character records and activity -->
+    <section class="bottom">
+
+      <article class="panel">
+
+        <div class="panelhead">
+          <div>
+            <span class="eyebrow">
+              04 / INTERNAL STATE
+            </span>
+
+            <h2>Character records</h2>
+          </div>
+        </div>
+
+        <p class="desc">
+          Characters are stored as records.
+          Deleted records remain as tombstones.
+        </p>
+
+        <div id="records" class="recordlist">
+          <span class="empty">
+            No records yet.
+          </span>
+        </div>
+
+      </article>
+
+      <article class="panel">
+
+        <div class="panelhead">
+          <div>
+            <span class="eyebrow">
+              05 / ACTIVITY
+            </span>
+
+            <h2>Replica activity</h2>
+          </div>
+        </div>
+
+        <div id="activity" class="activity">
+          <span class="empty">
+            Changes will appear here.
+          </span>
+        </div>
+
+      </article>
+
+    </section>
+
+    <footer>
+      This is an educational implementation of
+      Eg-walker's event-graph prepare/effect replay.
+      It uses simplified deterministic insertion ordering
+      and omits production optimizations.
+      It is not a verified implementation.
+    </footer>
+
+  </main>
+
+  <script src="/app.js"></script>
+  <script src="/c2.js"></script>
+</body>
+</html>
