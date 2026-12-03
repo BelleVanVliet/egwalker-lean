@@ -23,7 +23,10 @@ from collections import OrderedDict
 
 ROOT = Path(__file__).resolve().parent / 'static'
 MAX_TEXT = 500
-MAX_EVENTS = 1000
+MAX_EVENTS = int(os.environ.get('LIVE_MAX_EVENTS', '1000'))
+# Pin a Lean checkpoint on the head chain every ANCHOR_EVENTS events, so an
+# old base (offline replica) is rebuilt from a nearby ancestor, not from 0.
+ANCHOR_EVENTS = int(os.environ.get('LIVE_ANCHOR_EVENTS', '150'))
 MAX_BODY = 48000
 TOKEN = re.compile(r'[a-f0-9]{32}\Z')
 LOCK = threading.RLock()
@@ -93,6 +96,7 @@ class Room:
         # Lean merge runs; LOCK is only held for short reads and the commit, so
         # state polls and presence stay responsive during merges.
         self.edit_lock = threading.Lock()
+        self.anchors = set()
         self.epoch = secrets.token_hex(16)
         self.versions = {}
         self.versions[0] = Version((), '', store=self.versions)
@@ -123,7 +127,7 @@ class Room:
         if self.session is None:
             return diagnostics.replay(self.engine, events, phase)
         return diagnostics.replay(
-            lambda _: self.session.extend(parent, new_id, added, self.lineage, keep=(self.head,))['text'],
+            lambda _: self.session.extend(parent, new_id, added, self.lineage, keep=(self.head, *self.anchors))['text'],
             events, phase)
 
     def client(self, token):
@@ -254,6 +258,8 @@ class Room:
             raise
         with LOCK:
             self.versions[merged_id] = merged
+            if merged.count // ANCHOR_EVENTS > head.count // ANCHOR_EVENTS:
+                self.anchors.add(merged_id)
             self.next_version = merged_id + 1
             self.head = merged_id
             c['seq'] = seq
