@@ -42,6 +42,29 @@ def addId (st : IdAcc) (x : EventId) : IdAcc :=
 def pvFast (m : Std.HashMap EventId (List EventId)) (e : Event) : IdAcc :=
   e.parents.foldl (fun st p => (m[p]?.getD []).foldl addId (addId st p)) ([], ∅)
 
+/-- Insert every member of `L`. -/
+def insertAll (s : Std.HashSet EventId) (L : List EventId) : Std.HashSet EventId :=
+  L.foldl (fun s x => s.insert x) s
+
+/-- The target (`pvFromTable`) and its member set. A single-parent event's
+closure is `p :: closure(p)`, so the stored list of `p` is **shared** (no copy):
+with sequential typing the table takes O(n) memory instead of O(n²). Other
+events use `pvFast`. Equality with `pvFromTable` is proved in
+`LiveFastProof.lean` (`pvTarget_rel`), from the table invariant `TableOK`. -/
+def pvGeneral (m : Std.HashMap EventId (List EventId)) (e : Event) :
+    List EventId × Std.HashSet EventId :=
+  let acc := pvFast m e
+  (acc.1.reverse, acc.2)
+
+def pvTarget (m : Std.HashMap EventId (List EventId)) (e : Event) :
+    List EventId × Std.HashSet EventId :=
+  match e.parents with
+  | [p] =>
+    match m[p]? with
+    | some L => (p :: L, insertAll ((∅ : Std.HashSet EventId).insert p) L)
+    | none => pvGeneral m e
+  | _ => pvGeneral m e
+
 /-- `changePrepareVersion` with the two versions given by hash-set membership. -/
 def changePrepareFast (s : MergeState) (applied : EventGraph)
     (old new : Std.HashSet EventId) : Option MergeState := do
@@ -67,11 +90,11 @@ def extendFast (fe : FastEntry) (e : Event) : Except String FastEntry :=
   else if !(e.parents.all (fun p => (fe.map[p]?).isSome)) then
     throw s!"event {e.id.replica}:{e.id.seq} has a missing causal parent"
   else
-    let acc := pvFast fe.map e
-    let target := acc.1.reverse
+    let pv := pvTarget fe.map e
+    let target := pv.1
     let prepared :=
       if target.all (fun id => fe.applied.contains id) then
-        changePrepareFast fe.ctx.merge fe.ctx.applied fe.version acc.2
+        changePrepareFast fe.ctx.merge fe.ctx.applied fe.version pv.2
       else none
     match prepared.bind (fun p => applyNewEvent p e) with
     | none => throw s!"Lean replay rejected event {e.id.replica}:{e.id.seq} (index out of range)"
@@ -80,6 +103,6 @@ def extendFast (fe : FastEntry) (e : Event) : Except String FastEntry :=
             ctx := { merge := merged, applied := fe.ctx.applied ++ [e],
                      prepareVersion := e.id :: target },
             applied := fe.applied.insert e.id,
-            version := acc.2.insert e.id }
+            version := pv.2.insert e.id }
 
 end EgWalker
