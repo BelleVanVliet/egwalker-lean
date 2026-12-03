@@ -189,3 +189,52 @@ class SessionTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LongHistoryTests(unittest.TestCase):
+    """Long histories, anchor checkpoints, eviction and offline reconnection."""
+
+    def setUp(self):
+        self.old_anchor, live_server.ANCHOR_EVENTS = live_server.ANCHOR_EVENTS, 25
+        self.session = LiveSession(capacity=4)
+        self.room = Room(initial='Start', session=self.session)
+
+    def tearDown(self):
+        live_server.ANCHOR_EVENTS = self.old_anchor
+        self.session.close()
+
+    def test_long_history_offline_replicas_after_several_anchors(self):
+        room, rnd, req = self.room, random.Random(11), 0
+        early = {}
+        views = {u: (0, 'Start') for u in range(4)}
+        while room.versions[room.head].count < 600:
+            u = rnd.randrange(4)
+            base, text = views[u]
+            op = random_edit(rnd, text) if len(text) < 300 else {'start': 0, 'delete': 40, 'insert': ''}
+            req += 1
+            r = room.edit(TOK(u + 1), base, [op], f'{req:032x}')
+            views[u] = (r['version'], r['text'])
+            n = room.versions[room.head].count
+            if n > 100 * (len(early) + 1):
+                early[n] = (room.head, room.versions[room.head].text)
+        self.assertGreaterEqual(len(room.anchors), 10)
+        self.assertLessEqual(len(self.session.loaded), max(4, len(room.anchors) + 2))
+        # Offline replicas whose bases precede several anchors reconnect:
+        # concurrent edits after the anchors, then rebuilt from checkpoints.
+        for i, (n, (base, text)) in enumerate(sorted(early.items())):
+            req += 1
+            r = room.edit(TOK(10 + i), base, [{'start': len(text) // 2, 'delete': min(3, len(text) // 2), 'insert': 'OFF'}], f'{req:032x}')
+            self.assertIn('OFF', r['branch_text'])
+            check_head(self, room)
+        check_head(self, room, legacy=True)
+
+    def test_cold_restart_rebuilds_identical_tagged_state(self):
+        room = self.room
+        r = {'version': 0, 'text': 'Start'}
+        for i in range(120):
+            op = {'start': i % (len(r['text']) + 1), 'delete': 0 if i % 3 else min(2, len(r['text'])), 'insert': 'xy'}
+            r = room.edit(TOK(1 + i % 3), r['version'], [op], f'{i + 1:032x}')
+        before = head_tagged(room)
+        self.session.close()  # lose every cached state
+        self.assertEqual(head_tagged(room), before)
+        check_head(self, room)
