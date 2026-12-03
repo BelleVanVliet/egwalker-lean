@@ -27,7 +27,7 @@ the proof structure see `PROOF_ARCHITECTURE.md`.
 
 * `lake exe egwalker`: 27 regression checks (basic, all-input-orders, optimized, compression, online compression, memoized closure, one-time and repeated full clearing).
 * `lake env lean validation/AxiomCheck.lean`: axioms of every main theorem and
-  of the key intermediate results (99 theorems; standard axioms only).
+  of the key intermediate results (101 theorems; standard axioms only).
 * `validation/spec_check/*.lean`: randomized checks of the proof obligations.
 * `validation/optimization/ClearingCheck.lean`, `TombstoneInvariantCheck.lean`,
   `AdjustedClearingCheck.lean`, `RunCompressionCheck.lean`, `ClearingC1Check.lean`,

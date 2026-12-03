@@ -68,6 +68,7 @@ import EgWalker.Proofs.Reorder.OrderIndependence
 
 -- Input-permutation independence (permuting the input event list)
 import EgWalker.Proofs.Reorder.InputPermutation
+import EgWalker.Proofs.Spec.MergedDocument
 
 -- The Fugue tree: the insertion scan inserts at the traversal position
 import EgWalker.Proofs.Fugue.SiblingIntegration

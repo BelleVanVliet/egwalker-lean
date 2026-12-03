@@ -113,3 +113,6 @@ Expected: only `propext`, `Classical.choice`, `Quot.sound` (kernel-checked examp
 #print axioms replayCompressedOnline_input_permutation
 #print axioms replayFullClearing_input_permutation
 #print axioms replayRepeatedClearing_input_permutation
+-- the merged document (corollary of the main proof and input-permutation independence)
+#print axioms merged_document_correct
+#print axioms merged_document_correct_of_perm

@@ -17,11 +17,11 @@ submitted tree (no `.lake`), Lean 4.35.0:
 | --- | --- |
 | `lake build` | exit 0, 244 jobs; warnings only (11 unused-variable linter warnings) |
 | `lake exe egwalker` | exit 0, 27/27 regression checks pass |
-| `lake env lean validation/AxiomCheck.lean` | exit 0; 99 theorems; only `propext`, `Classical.choice`, `Quot.sound` (subsets for some) |
-| `#print axioms` over **every** declaration in namespace `EgWalker` (2,220 declarations, 1,579 theorems; audit script, not shipped) | only `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`, no `Lean.ofReduceBool` (so no `native_decide`); no axiom declared in any project module |
+| `lake env lean validation/AxiomCheck.lean` | exit 0; 101 theorems; only `propext`, `Classical.choice`, `Quot.sound` (subsets for some) |
+| `#print axioms` over **every** declaration in namespace `EgWalker` (2,223 declarations, 1,581 theorems; audit script, not shipped) | only `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`, no `Lean.ofReduceBool` (so no `native_decide`); no axiom declared in any project module |
 | `sh verify_refactor.sh` | exit 0 (source checks, 9 Python unit tests, build, regression) |
 | `lake build egwalker-validate` and `sh examples/run_examples.sh` | exit 0; 30/30 example checks (10 graphs × 3 modes) |
-| `tools/refactor/fpdiff.py`, baseline `1f8dfd5` | 0 missing, 0 changed types, 0 changed definition bodies; 21 added; 84/84 protected statements identical |
+| `tools/refactor/fpdiff.py`, baseline `1f8dfd5` | 0 missing, 0 changed types, 0 changed definition bodies; 23 added; 84/84 protected statements identical |
 | `tools/refactor/fpdiff.py`, published `main` (`8e1f18a`) | 0 changed types or definition bodies; 70/70 protected statements identical; 12 internal lemmas removed as listed in `tools/refactor/removed_internal.tsv` |
 | Reference comparison (`native_validation.py`) | byte-for-byte match: C2 180 and 398 events (basic, optmemo), C2 1,999 events and A2 1,033 events (fast) |
 
@@ -69,6 +69,7 @@ valid" means unique IDs, existing parents and acyclicity (`StructurallyValid`).
 | 14 | Every optimized executable satisfies the strong list specification. | `strongListSpec_of_agree`; `egWalker{Opt,Fast,OptMemo,Online,FullClearing,RepeatedClearing}_satisfies_strong_list_spec` | — |
 | 15 | Non-interleaving of concurrently started typed passages, in the record order and the visible document. | `concurrent_typed_passages_nonInterleaved` (`Proofs/Interleaving/BackwardTyping.lean`) | structurally valid; successful replay; both passages are `TypedPassage`s; their first events are concurrent |
 | 16 | Input-permutation independence: permuting the input event list does not change the result (state, tagged and plain document), including failure; transferred to every optimized executable. | `replayEgWalkerState_perm`, `replay_input_permutation`, `egWalkerReplay_input_permutation`; `replay{Opt,OptFast,OptMemo,Fast}State_input_permutation`, `replay{CompressedOnline,FullClearing,RepeatedClearing}_input_permutation` (`Proofs/Reorder/InputPermutation.lean`) | `G.Perm H` only for the basic replay and `replayOpt`; structurally valid `G` for the others (as their equivalence theorems require) |
+| 17 | The merged document of a whole graph (not only each event's local history) has exactly the inserted, not-deleted elements, and one global order is respected by it and by every event's local document; also for any permutation of the input. | `merged_document_correct`, `merged_document_correct_of_perm` (`Proofs/Spec/MergedDocument.lean`) | structurally valid `G`; replay succeeds (for `_of_perm`: replay of a permutation `H` succeeds) |
 
 **Counterexamples (kernel-checked, `[propext]`).**
 

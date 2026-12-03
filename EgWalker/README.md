@@ -99,6 +99,7 @@ All names are in namespace `EgWalker`. File paths are relative to
 | --- | --- | --- |
 | `egWalker_satisfies_strong_list_spec` | [`Correctness.lean`](EgWalker/Proofs/Correctness.lean) | `StrongListSpec egWalkerReplay`, where `egWalkerReplay := egWalkerReplayTotal` is the executable replay (with `[]` on failure). **The main theorem.** |
 | `egWalkerReplay_valid_iff_succeeds` | [`Correctness.lean`](EgWalker/Proofs/Correctness.lean) | On a structurally valid graph, `ValidEventGraph egWalkerReplay X` holds iff the executable replay succeeds. So the `[]` default never matters for the specification. |
+| `merged_document_correct`, `merged_document_correct_of_perm` | [`MergedDocument.lean`](EgWalker/Proofs/Spec/MergedDocument.lean) | **The merged document.** The specification constrains the document after each event; this corollary covers the merge output of a whole graph (several concurrent heads allowed). If `G` is structurally valid and `replayEgWalkerTagged G = some doc`, then `doc` has exactly the inserted, not-deleted elements of `G`, and one strict total order on `G`'s insertions is respected by `doc` and by every event's local document. The `_of_perm` form allows the events in any list order (`G.Perm H`, replaying `H`). |
 | `walkInvariant_of_replay` | [`ReplayWalkInvariant.lean`](EgWalker/Proofs/WalkInvariant/ReplayWalkInvariant.lean) | Every successful replay maintains `WalkInvariant`: the prepare counts match the current prepare version. |
 | `prepare_succeeds`, `prepare_reconstruction` | [`ReplaySuccess.lean`](EgWalker/Proofs/WalkInvariant/ReplaySuccess.lean), [`RestrictionLaw.lean`](EgWalker/Proofs/Spec/RestrictionLaw.lean) | Retreat/advance never fails, and the prepare state is the author's document. |
 | `insertionTraversalStep_holds` | [`InsertionTraversal.lean`](EgWalker/Proofs/Fugue/InsertionTraversal.lean) | The insertion scan inserts each new record at its position in the in-order traversal of the Fugue tree. |
@@ -307,7 +308,7 @@ sh verify_refactor.sh           # source checks + Python tests + build + regress
 
 A full build from scratch takes one to a few minutes, depending on the machine
 (about 35 seconds on an Apple-silicon laptop, plus about 1 minute for
-`egwalker-validate`). `AxiomCheck.lean` prints the axioms of 99 theorems:
+`egwalker-validate`). `AxiomCheck.lean` prints the axioms of 101 theorems:
 `[propext, Classical.choice, Quot.sound]` or a subset for every theorem, and
 `[propext]` for the kernel-evaluated examples (`tomb_states_differ`,
 `fullExample_*`, `multiClearExample_*`, `contig_document`, …).
