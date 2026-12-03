@@ -23,7 +23,7 @@ from collections import OrderedDict
 
 ROOT = Path(__file__).resolve().parent / 'static'
 MAX_TEXT = 500
-MAX_EVENTS = int(os.environ.get('LIVE_MAX_EVENTS', '1000'))
+MAX_EVENTS = int(os.environ.get('LIVE_MAX_EVENTS', '1500'))
 # Pin a Lean checkpoint on the head chain every ANCHOR_EVENTS events, so an
 # old base (offline replica) is rebuilt from a nearby ancestor, not from 0.
 ANCHOR_EVENTS = int(os.environ.get('LIVE_ANCHOR_EVENTS', '150'))

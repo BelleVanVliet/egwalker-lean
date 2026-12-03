@@ -94,3 +94,11 @@ original whole-history Lean replay (`egwalker-validate fast`).
 LIVE_TEST_LEAN=1 CANVAS_TEST_LEAN=1 python3 -m unittest discover -s tests -v
 python3 bench/live_session_bench.py
 ```
+
+## Long histories (playground/history-optimization)
+
+Each event is stored once (versions keep frontier/count). Lean checkpoints are
+pinned every `LIVE_ANCHOR_EVENTS` (150) events on the head chain, so offline
+replicas rebuild from a nearby ancestor. `LIVE_MAX_EVENTS` defaults to 1500:
+the verified step costs O(n²) per event, and a cold Lean rebuild at 2000-3000
+events took 73-84 s locally (`python3 bench/history_bench.py 1000 2000`).
