@@ -86,7 +86,7 @@ $('offline').onclick=async()=>{
   else{status('waiting','Reconnecting');if(!blocked){note();if(pending||unsent.length)flush();else poll();}}
   saveLabel();
 };
-$('share').onclick=async()=>{const url=new URL(location.href);url.hash='live';try{await navigator.clipboard.writeText(url.href);$('share').querySelector('span').textContent='Copied!';setTimeout(()=>$('share').querySelector('span').textContent='Share link',1600);}catch(_){window.prompt('Copy this link',url.href);}};
+$('share').onclick=async()=>{const url=new URL(location.href);url.pathname='/';url.search='';url.hash='live';try{await navigator.clipboard.writeText(url.href);$('share').querySelector('span').textContent='Copied!';setTimeout(()=>$('share').querySelector('span').textContent='Share link',1600);}catch(_){window.prompt('Copy this link',url.href);}};
 window.addEventListener('online',()=>{if(!manualOffline){if(pending||unsent.length)flush();else poll();}});
 window.addEventListener('beforeunload',e=>{if(pending||unsent.length||composing){e.preventDefault();e.returnValue='';}});
 setInterval(poll,1000);poll();

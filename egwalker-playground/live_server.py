@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 
 import server as sandbox
 import canvas_live
+import diagnostics
 from live_engine import merge
 from live_history import schedule, step_data
 from collections import OrderedDict
@@ -82,6 +83,7 @@ class Room:
                 raise ValueError('Demo visitor limit reached; restart the local server to clear it.')
             self.clients[token] = {'id': len(self.clients) + 1, 'seq': 0, 'seen': 0}
         c = self.clients[token]
+        diagnostics.presence('text', c)
         c['seen'] = time.monotonic()
         return c
 
@@ -95,7 +97,9 @@ class Room:
         return {'epoch': self.epoch, 'version': self.head, 'events': schedule(self.versions[self.head].events)}
 
     def offline(self, token):
-        self.client(token)['seen'] = 0
+        c = self.client(token)
+        c['seen'] = 0
+        diagnostics.offline('text', c)
         return {'ok': True}
 
     def store(self, v):
@@ -104,6 +108,7 @@ class Room:
         self.versions[n] = v
         return n
 
+    @diagnostics.track_edit('text')
     def edit(self, token, base, operations, request):
         c = self.client(token)
         if not isinstance(request, str) or not TOKEN.fullmatch(request):
@@ -158,13 +163,13 @@ class Room:
         branch = Version(tuple(branch_events + additions), text)
         head = self.versions[self.head]
         if additions:
-            if self.engine(branch.events) != text:
+            if diagnostics.replay(self.engine, branch.events, 'branch') != text:
                 raise RuntimeError('Lean local replay disagreed with the edit; nothing committed.')
             if base == self.head:
                 merged = branch
             else:
                 union = tuple(head.events) + tuple(additions)
-                result = self.engine(union)
+                result = diagnostics.replay(self.engine, union, 'union')
                 if not valid_text(result):
                     raise ValueError('Merged document exceeds the demo limit')
                 merged = Version(union, result)
@@ -200,8 +205,17 @@ class Handler(sandbox.Handler):
         super().setup()
         self.connection.settimeout(20)
 
+    def send_response(self, code, message=None):
+        path = getattr(self, 'path', '')
+        if code >= 400 and path in ('/live-api/edit', '/live-api/offline', '/canvas-api/edit', '/canvas-api/offline'):
+            diagnostics.record('canvas' if path.startswith('/canvas-api/') else 'text', 'http_rejection', endpoint=path, status=code)
+        return super().send_response(code, message)
+
     def serve_file(self, name):
         data = (ROOT / name).read_bytes()
+        if name == 'live.html' and self.path == '/download-diagnostic':
+            button = b'<a class="button" href="/download-diagnostic.json" title="Download public text and canvas history">Download diagnostics</a>'
+            data = data.replace(b'</header>', button + b'</header>', 1)
         mime = {'.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript'}[Path(name).suffix]
         self.send_response(200)
         self.send_header('Content-Type', mime + '; charset=utf-8')
@@ -212,7 +226,9 @@ class Handler(sandbox.Handler):
 
     def do_GET(self):
         self.path = urlsplit(self.path).path
-        if self.path in ('/', '/live', '/live.html'):
+        if self.path == '/download-diagnostic.json':
+            return diagnostics.download(self, ROOM, LOCK, canvas_live.ROOM, canvas_live.LOCK)
+        if self.path in ('/', '/live', '/live.html', '/download-diagnostic'):
             return self.serve_file('live.html')
         if self.path in ('/live.css', '/live.js', '/history.js', '/history.css', '/canvas.js', '/canvas.css'):
             return self.serve_file(self.path[1:])

@@ -11,6 +11,7 @@ import time
 from dataclasses import dataclass
 from collections import OrderedDict
 from live_history import key, schedule, step_data
+import diagnostics
 
 BINARY = Path(os.environ.get('CANVAS_BINARY', Path(__file__).parent / 'canvas-engine/.lake/build/bin/canvas-merge')).expanduser().resolve()
 TOKEN = re.compile(r'[a-f0-9]{32}\Z')
@@ -103,6 +104,7 @@ class CanvasRoom:
                 raise ValueError('Canvas visitor limit reached')
             self.clients[token] = {'id': len(self.clients)+1, 'seq': 0, 'seen': 0}
         c = self.clients[token]
+        diagnostics.presence('canvas', c)
         c['seen'] = time.monotonic()
         return c
 
@@ -121,6 +123,7 @@ class CanvasRoom:
         self.versions[n] = v
         return n
 
+    @diagnostics.track_edit('canvas')
     def edit(self, token, base, actions, request):
         c = self.client(token)
         if type(base) is not int or base not in self.versions or not is_token(request):
@@ -181,7 +184,7 @@ class CanvasRoom:
             else:
                 raise ValueError('Unknown canvas action')
         branch_events = original.events + tuple(additions)
-        actual_branch = tuple(self.merge(branch_events))
+        actual_branch = tuple(diagnostics.replay(self.merge, branch_events, 'branch'))
         if actual_branch != tuple(order):
             raise RuntimeError('Lean local replay disagrees with stroke actions')
         branch = Version(branch_events, actual_branch)
@@ -189,7 +192,7 @@ class CanvasRoom:
             merged = branch
         else:
             union = head.events + tuple(additions)
-            merged = Version(union, tuple(self.merge(union)))
+            merged = Version(union, tuple(diagnostics.replay(self.merge, union, 'union')))
         if not set(merged.order) <= (set(self.payloads) | set(staged)):
             raise RuntimeError('Unknown stroke returned by Lean')
         self.payloads.update(staged)
@@ -267,7 +270,9 @@ def dispatch(handler):
                     raise ValueError('Canvas server restarted. Local strokes have not been submitted.')
                 result = ROOM.edit(token, data.get('base'), data.get('actions'), data.get('request'))
             elif path == '/canvas-api/offline':
-                ROOM.client(token)['seen'] = 0
+                c = ROOM.client(token)
+                c['seen'] = 0
+                diagnostics.offline('canvas', c)
                 result = {'ok': True}
             elif path == '/canvas-api/history':
                 result = ROOM.history()
