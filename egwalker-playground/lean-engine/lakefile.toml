@@ -15,3 +15,8 @@ root = "PlaygroundEngine"
 [[lean_exe]]
 name = "live-session"
 root = "LiveSession"
+
+# Machine-checked correctness of the live session's incremental fold.
+[[lean_lib]]
+name = "LiveSessionProof"
+roots = ["LiveSessionProof", "LiveSession"]

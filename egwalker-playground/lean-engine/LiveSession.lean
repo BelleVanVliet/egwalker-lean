@@ -26,13 +26,17 @@ set: every ID is fresh and every parent was applied earlier. So the state of
 version `V` is `fastFold (closureTable L) L emptyReplayContext` for that order
 `L` (a topological order of `V`), not along `topologicalEvents V`.
 
-**Why that is the verified document.** Claim: for a structurally valid
-graph `G` and any topological order `L` covering `G`, if the replay of `G`
-succeeds, the memoized fold along `L` gives exactly `replayEgWalkerTagged G`
-(identities and characters). It follows from existing theorems
-(`closureTable_verEq`, `fast_step`, `lockstep`, and `partial_replay`, which
-rests on `order_independence`); the glue lemma is not yet machine-checked in
-this commit. The tests compare against `replayFastState` on every check.
+**Why that is the verified document.** `LiveSessionProof.lean` proves, with
+only the standard axioms:
+* `extendEntry_valid`: after appending events in order `L`, an entry is
+  `closureTable L` and `fastFold (closureTable L) L emptyReplayContext`;
+* `fastFold_topo_tagged`: for a structurally valid `G` and any topological
+  order `L` covering `G`, if the replay of `G` succeeds, that fold gives
+  exactly `replayEgWalkerTagged G` (identities and characters).
+The proofs reuse `closureTable_verEq`, `fast_step`, `lockstep` and
+`partial_replay` (which rests on `order_independence`). Not machine-checked:
+that the adapter's runtime checks (fresh IDs, parents applied earlier) imply
+`StructurallyValid` and `TopoOrder` for the version's event set.
 
 **Not verified.** JSON, the version cache, and this file's bookkeeping.
 -/
