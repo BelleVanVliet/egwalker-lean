@@ -43,6 +43,15 @@ def check_head(tc, room, legacy=False):
         tc.assertEqual(merge(events), ref['text'])
 
 
+def check_versions(tc, room):
+    """Incrementally maintained frontier/count equal the full recomputation."""
+    for number, v in room.versions.items():
+        events = v.events
+        tc.assertEqual(v.frontier, live_server.frontier(events), number)
+        tc.assertEqual(v.count, len(events), number)
+        tc.assertEqual(len({live_server.key(e) for e in events}), len(events), number)
+
+
 def random_edit(rnd, text):
     n = len(text)
     r = rnd.random()
@@ -83,6 +92,7 @@ class SessionTests(unittest.TestCase):
             if step % 7 == 0:
                 check_head(self, room, legacy=(step % 21 == 0))
         check_head(self, room, legacy=True)
+        check_versions(self, room)
         return room
 
     def test_two_users_concurrent_typing(self):
@@ -227,6 +237,7 @@ class LongHistoryTests(unittest.TestCase):
             self.assertIn('OFF', r['branch_text'])
             check_head(self, room)
         check_head(self, room, legacy=True)
+        check_versions(self, room)
 
     def test_cold_restart_rebuilds_identical_tagged_state(self):
         room = self.room

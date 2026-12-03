@@ -61,10 +61,21 @@ class Version:
 
     def __init__(self, events, text, parent=None, added=(), store=None):
         self.text, self.parent, self.added, self._store = text, parent, tuple(added), store
-        self.frontier = frontier(events)
-        self.count = len(events)
         if parent is None:
             self.added = tuple(events)
+            self.frontier = frontier(self.added)
+            self.count = len(self.added)
+        else:
+            # Incremental: no existing event has a new event as a parent, so
+            # frontier(E + A) = (frontier(E) | ids(A)) - parents(A). `events`
+            # is not needed (callers may pass None).
+            base = store[parent]
+            ids = set(base.frontier)
+            ids.update(key(e) for e in self.added)
+            for e in self.added:
+                ids.difference_update((p['replica'], p['seq']) for p in e['parents'])
+            self.frontier = sorted(ids)
+            self.count = base.count + len(self.added)
 
     @property
     def events(self):
@@ -111,24 +122,25 @@ class Room:
             for i, c in enumerate(initial):
                 events.append({'id': event_id((0, i)), 'parents': [event_id((0, i - 1))] if i else [], 'type': 'insert', 'position': i, 'value': c})
             self.versions[0] = Version(tuple(events), '', None, tuple(events), self.versions)
-            actual = self.replay(None, 0, tuple(events), tuple(events), 'initial')
+            actual = self.replay(None, 0, tuple(events), self.versions[0], 'initial')
             if actual != initial:
                 raise RuntimeError('Unexpected initial Lean replay')
             self.versions[0] = Version(tuple(events), actual, None, tuple(events), self.versions)
         elif self.session is not None:
-            self.replay(None, 0, (), (), 'initial')
+            self.replay(None, 0, (), self.versions[0], 'initial')
 
     def lineage(self, v):
         version = self.versions[v]
         return version.parent, version.added
 
-    def replay(self, parent, new_id, added, events, phase):
-        """Lean document of `events` (= parent's events + `added`)."""
+    def replay(self, parent, new_id, added, version, phase):
+        """Lean document of `version` (= parent's events + `added`)."""
+        info = {'count': version.count, 'frontier': version.frontier}
         if self.session is None:
-            return diagnostics.replay(self.engine, events, phase)
+            return diagnostics.replay(self.engine, version.events, phase, **info)
         return diagnostics.replay(
             lambda _: self.session.extend(parent, new_id, added, self.lineage, keep=(self.head, *self.anchors))['text'],
-            events, phase)
+            None, phase, **info)
 
     def client(self, token):
         if not isinstance(token, str) or not TOKEN.fullmatch(token):
@@ -146,6 +158,10 @@ class Room:
 
     def history(self):
         return {'epoch': self.epoch, 'version': self.head, 'events': schedule(self.versions[self.head].events)}
+
+    def history_snapshot(self):
+        """Caller holds LOCK; the (slow) schedule is computed after releasing it."""
+        return self.epoch, self.head, self.versions[self.head].events
 
     def offline(self, token):
         c = self.client(token)
@@ -232,22 +248,22 @@ class Room:
         added = tuple(additions)
         branch_id = self.next_version
         merged_id = branch_id if base == head_id else branch_id + 1
-        branch = Version(original.events + added, text, base, added, self.versions)
+        branch = Version(None, text, base, added, self.versions)
         with LOCK:
             self.versions[branch_id] = branch  # provisional: lineage for Lean
         try:
-            if self.replay(base, branch_id, added, branch.events, 'branch') != text:
+            if self.replay(base, branch_id, added, branch, 'branch') != text:
                 raise RuntimeError('Lean local replay disagreed with the edit; nothing committed.')
             if base == head_id:
                 merged = branch
             else:
-                union = head.events + added
+                provisional = Version(None, '', head_id, added, self.versions)
                 with LOCK:
-                    self.versions[merged_id] = Version(union, '', head_id, added, self.versions)
-                result_text = self.replay(head_id, merged_id, added, union, 'union')
+                    self.versions[merged_id] = provisional
+                result_text = self.replay(head_id, merged_id, added, provisional, 'union')
                 if not valid_text(result_text):
                     raise ValueError('Merged document exceeds the demo limit')
-                merged = Version(union, result_text, head_id, added, self.versions)
+                merged = Version(None, result_text, head_id, added, self.versions)
         except BaseException:
             with LOCK:
                 self.versions.pop(branch_id, None)
@@ -369,7 +385,8 @@ class Handler(sandbox.Handler):
                 return self.history_step(data)
             with LOCK:
                 if self.path == '/live-api/history':
-                    response = room().history()
+                    snap = room().history_snapshot()
+                    response = None
                 elif self.path == '/live-api/state':
                     response = room().state(token)
                 elif self.path == '/live-api/edit':
@@ -380,6 +397,9 @@ class Handler(sandbox.Handler):
                     response = room().offline(token)
                 else:
                     return self.respond(404, {'error': 'Unknown endpoint'})
+            if self.path == '/live-api/history':
+                epoch, version, events = snap
+                response = {'epoch': epoch, 'version': version, 'events': schedule(events)}
             if self.path == '/live-api/edit':
                 # Room.edit takes LOCK only briefly; the Lean merge runs outside it.
                 response = room().edit(token, data.get('base'), data.get('operations'), data.get('request'))

@@ -59,9 +59,11 @@ def frontier(events):
     return sorted(ids)
 
 
-def replay(fn, events, phase):
+def replay(fn, events, phase, count=None, frontier=None):
     start = time.perf_counter()
-    details = {'phase': phase, 'event_count': len(events), 'frontier': frontier(events)}
+    details = {'phase': phase,
+               'event_count': len(events) if count is None else count,
+               'frontier': globals()['frontier'](events) if frontier is None else list(frontier)}
     try:
         result = fn(events)
         details['ok'] = True
@@ -123,8 +125,10 @@ def snapshot(room, kind):
         return None
     versions = []
     for number, version in room.versions.items():
-        item = {'version': number, 'frontier': frontier(version.events),
-                'event_count': len(version.events)}
+        known = getattr(version, 'frontier', None)  # text versions keep it
+        item = {'version': number,
+                'frontier': list(known) if known is not None else frontier(version.events),
+                'event_count': version.count if known is not None else len(version.events)}
         if kind == 'text':
             item['text'] = version.text
         else:
